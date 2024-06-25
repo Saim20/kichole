@@ -1,0 +1,33 @@
+name: kichole
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: '>=3.3.4 <4.0.0'
+
+dependencies:
+  fast_cached_network_image: ^1.2.9
+  flutter:
+    sdk: flutter
+  go_router: ^14.2.0
+  path_provider: ^2.1.3
+  provider: ^6.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+fonts:
+  - family: Poppins
+    fonts:
+      - asset: assets/fonts/Poppins-Regular.ttf
+      - asset: assets/fonts/Poppins-Bold.ttf
+        weight: 700
+      - asset: assets/fonts/Poppins-BoldItalic.ttf
+        weight: 700
+        style: italic
+
+flutter:
+  uses-material-design: true
