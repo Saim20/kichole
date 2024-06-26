@@ -4,30 +4,15 @@ import 'package:flutter/material.dart';
 Color colorSchemeSeed = const Color.fromARGB(255, 0xFD, 0x7D, 0x00);
 
 InputDecorationTheme inputDecorationTheme = InputDecorationTheme(
-  fillColor: const Color(0xFFD9D9D9),
-  filled: true,
-  hintStyle: TextStyle(color: Colors.grey[600]),
-  contentPadding: EdgeInsets.zero,
-  suffixIconColor: Colors.grey[800],
   border: OutlineInputBorder(
     borderRadius: BorderRadius.circular(10),
-    borderSide: BorderSide.none,
-  ),
-  labelStyle: TextStyle(
-    color: Colors.grey[800],
-    backgroundColor: const Color(0xFFD9D9D9),
+    borderSide: const BorderSide(color: Color.fromARGB(255, 70, 70, 70)),
   ),
 );
-// InputDecorationTheme darkInputDecorationTheme = inputDecorationTheme.copyWith(
-//   fillColor: Colors.grey[800],
-//   floatingLabelStyle: TextStyle(
-//     backgroundColor: Colors.grey[800],
-//   ),
-// );
 
 ElevatedButtonThemeData elevatedButtonTheme = ElevatedButtonThemeData(
   style: ButtonStyle(
-    minimumSize: WidgetStateProperty.all(const Size.fromHeight(60)),
+    minimumSize: WidgetStateProperty.all(const Size(100, 50)),
     backgroundColor: WidgetStateProperty.all(colorSchemeSeed),
     foregroundColor: const WidgetStatePropertyAll(Colors.white),
   ),
@@ -35,8 +20,7 @@ ElevatedButtonThemeData elevatedButtonTheme = ElevatedButtonThemeData(
 
 TextButtonThemeData textButtonTheme = TextButtonThemeData(
   style: ButtonStyle(
-    foregroundColor:
-        WidgetStateProperty.all(colorSchemeSeed), //changed to blue
+    foregroundColor: WidgetStateProperty.all(colorSchemeSeed), //changed to blue
   ),
 );
 
@@ -50,6 +34,7 @@ ThemeData lightTheme = ThemeData(
   useMaterial3: true,
   colorSchemeSeed: colorSchemeSeed,
   brightness: Brightness.light,
+  fontFamily: 'Poppins',
   inputDecorationTheme: inputDecorationTheme,
   elevatedButtonTheme: elevatedButtonTheme,
   textButtonTheme: textButtonTheme,
@@ -61,6 +46,7 @@ ThemeData darkTheme = ThemeData(
   useMaterial3: true,
   colorSchemeSeed: colorSchemeSeed,
   brightness: Brightness.dark,
+  fontFamily: 'Poppins',
   scaffoldBackgroundColor: const Color(0xFF0A0A0A),
   inputDecorationTheme: inputDecorationTheme,
   elevatedButtonTheme: elevatedButtonTheme,
@@ -68,7 +54,3 @@ ThemeData darkTheme = ThemeData(
   iconTheme: iconTheme,
   cardTheme: cardTheme,
 );
-// ThemeData darkTheme = ThemeData(
-//     useMaterial3: true,
-//     brightness: Brightness.dark,
-//     inputDecorationTheme: darkInputDecorationTheme);

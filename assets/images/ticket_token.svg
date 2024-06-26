@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="367"
+   height="512"
+   viewBox="0 0 367 512"
+   fill="none"
+   version="1.1"
+   id="svg14"
+   sodipodi:docname="Ticket token.svg"
+   inkscape:version="1.3.2 (091e20ef0f, 2023-11-25, custom)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview14"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="1.0738281"
+     inkscape:cx="190.44016"
+     inkscape:cy="243.98691"
+     inkscape:window-width="1920"
+     inkscape:window-height="1007"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg14" />
+  <g
+     clip-path="url(#clip0_97_1309)"
+     id="g13">
+    <path
+       id="path15"
+       style="stroke-width:1;fill:#292524;fill-opacity:1"
+       d="M 12 0 C 5.3725798 0 0 5.3725798 0 12 L 0 192 C 13.254774 192 24 202.74502 24 216 C 24 229.25498 13.254774 240 0 240 L 0 500 C 0 506.62697 5.3726198 512 12 512 L 355 512 C 361.62697 512 367 506.62697 367 500 L 367 240 C 353.74503 240 343 229.25497 343 216 C 343 202.74503 353.74503 192 367 192 L 367 12 C 367 5.3725798 361.62697 0 355 0 L 12 0 z M 27 215 L 28 215 L 36 215 L 37 215 L 37 217 L 36 217 L 28 217 L 27 217 L 27 215 z M 43 215 L 44 215 L 52 215 L 53 215 L 53 217 L 52 217 L 44 217 L 43 217 L 43 215 z M 59 215 L 60 215 L 68 215 L 69 215 L 69 217 L 68 217 L 60 217 L 59 217 L 59 215 z M 75 215 L 76 215 L 84 215 L 85 215 L 85 217 L 84 217 L 76 217 L 75 217 L 75 215 z M 91 215 L 92 215 L 100 215 L 101 215 L 101 217 L 100 217 L 92 217 L 91 217 L 91 215 z M 107 215 L 108 215 L 116 215 L 117 215 L 117 217 L 116 217 L 108 217 L 107 217 L 107 215 z M 123 215 L 124 215 L 132 215 L 133 215 L 133 217 L 132 217 L 124 217 L 123 217 L 123 215 z M 139 215 L 140 215 L 148 215 L 149 215 L 149 217 L 148 217 L 140 217 L 139 217 L 139 215 z M 155 215 L 156 215 L 164 215 L 165 215 L 165 217 L 164 217 L 156 217 L 155 217 L 155 215 z M 171 215 L 172 215 L 180 215 L 181 215 L 181 217 L 180 217 L 172 217 L 171 217 L 171 215 z M 187 215 L 188 215 L 196 215 L 197 215 L 197 217 L 196 217 L 188 217 L 187 217 L 187 215 z M 203 215 L 204 215 L 212 215 L 213 215 L 213 217 L 212 217 L 204 217 L 203 217 L 203 215 z M 219 215 L 220 215 L 228 215 L 229 215 L 229 217 L 228 217 L 220 217 L 219 217 L 219 215 z M 235 215 L 236 215 L 244 215 L 245 215 L 245 217 L 244 217 L 236 217 L 235 217 L 235 215 z M 251 215 L 252 215 L 260 215 L 261 215 L 261 217 L 260 217 L 252 217 L 251 217 L 251 215 z M 267 215 L 268 215 L 276 215 L 277 215 L 277 217 L 276 217 L 268 217 L 267 217 L 267 215 z M 283 215 L 284 215 L 292 215 L 293 215 L 293 217 L 292 217 L 284 217 L 283 217 L 283 215 z M 299 215 L 300 215 L 308 215 L 309 215 L 309 217 L 308 217 L 300 217 L 299 217 L 299 215 z M 315 215 L 316 215 L 324 215 L 325 215 L 325 217 L 324 217 L 316 217 L 315 217 L 315 215 z M 331 215 L 332 215 L 340 215 L 341 215 L 341 217 L 340 217 L 332 217 L 331 217 L 331 215 z " />
+  </g>
+  <defs
+     id="defs14">
+    <clipPath
+       id="clip0_97_1309">
+      <path
+         d="M0 12C0 5.37258 5.37258 0 12 0H355C361.627 0 367 5.37258 367 12V500C367 506.627 361.627 512 355 512H12C5.37259 512 0 506.627 0 500V12Z"
+         fill="white"
+         id="path14" />
+    </clipPath>
+  </defs>
+</svg>

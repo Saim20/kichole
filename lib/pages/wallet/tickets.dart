@@ -1,4 +1,4 @@
-import 'package:fast_cached_network_image/fast_cached_network_image.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:kichole/models/ticket.dart';
 import 'package:kichole/samples.dart';
@@ -96,10 +96,10 @@ class TicketCard extends StatelessWidget {
             LayoutBuilder(builder: (context, constraints) {
               return ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: FastCachedImage(
+                child: CachedNetworkImage(
                   width: constraints.maxWidth,
                   height: constraints.maxHeight,
-                  url: ticket.imageUrl,
+                  imageUrl: ticket.imageUrl,
                   fit: BoxFit.cover,
                 ),
               );

@@ -1,9 +1,14 @@
-import 'package:fast_cached_network_image/fast_cached_network_image.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kichole/helpers/date_time_helpers.dart';
 import 'package:kichole/helpers/responsiveness.dart';
 import 'package:kichole/models/event.dart';
+import 'package:kichole/models/ticket.dart';
+import 'package:kichole/pages/wallet/event_acctions.dart';
+import 'package:kichole/samples.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 class EventDetailsView extends StatefulWidget {
   const EventDetailsView({
@@ -35,8 +40,8 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                     background: Stack(
                       children: [
                         LayoutBuilder(builder: (context, constraints) {
-                          return FastCachedImage(
-                            url: widget.event.imageUrl,
+                          return CachedNetworkImage(
+                            imageUrl: widget.event.imageUrl,
                             width: constraints.maxWidth,
                             height: constraints.maxHeight,
                             fit: BoxFit.cover,
@@ -50,19 +55,19 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                     ),
                   ),
                   actions: [
-                    IconButton(
-                      onPressed: () {},
-                      icon: const Icon(Icons.favorite),
-                    ),
-                    IconButton(
-                      onPressed: () {},
-                      icon: const Icon(Icons.share),
-                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: actionsRow(widget.event),
+                    )
                   ],
                   leading: IconButton(
                     onPressed: () {
                       context.pop();
                     },
+                    style: const ButtonStyle(
+                      backgroundColor: WidgetStatePropertyAll(Colors.black),
+                      foregroundColor: WidgetStatePropertyAll(Colors.white),
+                    ),
                     icon: const Icon(Icons.arrow_back),
                   ),
                 ),
@@ -84,7 +89,9 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                             ),
                             side: BorderSide.none,
                             label: Text(
-                                'Tickets Left: ${widget.event.tickets.toString()}')),
+                                'Tickets Left: ${widget.event.ticketData!.entries.fold<int>(0, (prev, element) {
+                              return prev + element.value.$2;
+                            }).toString()}')),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(10.0),
@@ -109,6 +116,7 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                         child: SizedBox(
                           width: screenWidth(context),
                           child: Card(
+                            color: const Color(0x290080FD),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -119,11 +127,26 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Expanded(
-                                    child: Text(
-                                      'Hosted by ${widget.event.host}',
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                      ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
+                                      children: [
+                                        CircleAvatar(
+                                          radius: 20,
+                                          child: Image.asset(
+                                            'assets/images/avatar2.png',
+                                          ),
+                                        ),
+                                        const SizedBox(
+                                          width: 10,
+                                        ),
+                                        const Text(
+                                          'Ki Chole?',
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                   SizedBox(
@@ -132,6 +155,9 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                                     child: ElevatedButton(
                                       onPressed: () {},
                                       style: ButtonStyle(
+                                        backgroundColor:
+                                            const WidgetStatePropertyAll(
+                                                Color(0xFF0080FD)),
                                         shape: WidgetStateProperty.all(
                                           RoundedRectangleBorder(
                                             borderRadius:
@@ -159,13 +185,13 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                                 child: ListTile(
                                   leading: const Icon(Icons.calendar_today),
                                   title: Text(
-                                    widget.event.end == null
+                                    widget.event.end == widget.event.start
                                         ? dateTimeToDDMMMMYYYY(
                                             widget.event.start!)
                                         : '${dateTimeToDDMMMMYYYY(widget.event.start!)} - ${dateTimeToDDMMMMYYYY(widget.event.end!)}',
                                   ),
                                   subtitle: Text(
-                                    widget.event.end == null
+                                    widget.event.end == widget.event.start
                                         ? dateTimeToHHMM(widget.event.start!,
                                             showAmPm: true)
                                         : '${dateTimeToHHMM(widget.event.start!, showAmPm: true)} to ${dateTimeToHHMM(widget.event.end!, showAmPm: true)}',
@@ -262,7 +288,7 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                   height: 5,
                 ),
                 Text(
-                  '${widget.event.ticketPrice.toString()}/- BDT',
+                  '${widget.event.ticketData!.entries.first.value.$1.toString()}/- BDT',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                   ),
@@ -279,7 +305,9 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                       showModalBottomSheet(
                         context: context,
                         builder: (context) {
-                          return const TicketBuyer();
+                          return TicketBuyer(
+                            event: widget.event,
+                          );
                         },
                       );
                     },
@@ -305,7 +333,10 @@ class _EventDetailsViewState extends State<EventDetailsView> {
 class TicketBuyer extends StatefulWidget {
   const TicketBuyer({
     super.key,
+    required this.event,
   });
+
+  final Event event;
 
   @override
   State<TicketBuyer> createState() => _TicketBuyerState();
@@ -313,21 +344,35 @@ class TicketBuyer extends StatefulWidget {
 
 class _TicketBuyerState extends State<TicketBuyer> {
   int ticketsToBuy = 1;
+  String? selectedTicketType;
+  int? ticketPrice;
 
   @override
   Widget build(BuildContext context) {
+    if (selectedTicketType == null || ticketPrice == null) {
+      selectedTicketType = widget.event.ticketData!.entries.first.key;
+      ticketPrice = widget.event.ticketData!.entries.first.value.$1;
+    }
     return Column(
       children: [
         const SizedBox(
           height: 10,
         ),
-        const Text(
-          'Select Ticket Quantity',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        ...widget.event.ticketData!.entries.map((e) {
+          return RadioListTile(
+            value: e.key,
+            groupValue: selectedTicketType,
+            onChanged: (value) {
+              setState(() {
+                selectedTicketType = value;
+                ticketPrice = widget.event.ticketData![value]!.$1;
+              });
+            },
+            title: Text(e.key),
+            subtitle: Text('${e.value.$1}/- BDT/Person'),
+          );
+        }),
+        const Divider(),
         const SizedBox(
           height: 10,
         ),
@@ -335,6 +380,10 @@ class _TicketBuyerState extends State<TicketBuyer> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             IconButton(
+              style: ButtonStyle(
+                backgroundColor: WidgetStateProperty.all(
+                    Theme.of(context).colorScheme.surface),
+              ),
               onPressed: () {
                 setState(() {
                   ticketsToBuy--;
@@ -350,6 +399,10 @@ class _TicketBuyerState extends State<TicketBuyer> {
               width: 10,
             ),
             IconButton(
+              style: ButtonStyle(
+                backgroundColor: WidgetStateProperty.all(
+                    Theme.of(context).colorScheme.surface),
+              ),
               onPressed: () {
                 setState(() {
                   ticketsToBuy++;
@@ -360,11 +413,22 @@ class _TicketBuyerState extends State<TicketBuyer> {
           ],
         ),
         const SizedBox(
-          height: 10,
+          height: 15,
         ),
+        const Divider(),
         ElevatedButton(
           onPressed: () {
-            context.pop();
+            showModalBottomSheet(
+              context: context,
+              builder: (context) {
+                return TicketBuyerPhaseTwo(
+                  ticketsToBuy: ticketsToBuy,
+                  ticketPrice: ticketPrice!,
+                  ticketType: selectedTicketType!,
+                  event: widget.event,
+                );
+              },
+            );
           },
           style: ButtonStyle(
             shape: WidgetStateProperty.all(
@@ -374,6 +438,243 @@ class _TicketBuyerState extends State<TicketBuyer> {
             ),
           ),
           child: const Text('Buy Ticket'),
+        ),
+      ],
+    );
+  }
+}
+
+class TicketBuyerPhaseTwo extends StatefulWidget {
+  const TicketBuyerPhaseTwo({
+    super.key,
+    required this.ticketsToBuy,
+    required this.ticketPrice,
+    required this.event,
+    required this.ticketType,
+  });
+
+  final int ticketsToBuy;
+  final int ticketPrice;
+  final String ticketType;
+  final Event event;
+
+  @override
+  State<TicketBuyerPhaseTwo> createState() => _TicketBuyerPhaseTwoState();
+}
+
+class _TicketBuyerPhaseTwoState extends State<TicketBuyerPhaseTwo> {
+  TextEditingController fullNameController = TextEditingController();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController phoneController = TextEditingController();
+
+  @override
+  void initState() {
+    fullNameController.text = 'John Doe';
+    emailController.text = 'johndoe@gmail.com';
+    phoneController.text = '01700000000';
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(
+          height: 10,
+        ),
+        Padding(
+          padding: const EdgeInsets.all(10.0),
+          child: Text(
+              'Total Price: ${widget.ticketsToBuy * widget.ticketPrice} BDT'),
+        ),
+        const Divider(),
+        const SizedBox(
+          height: 10,
+        ),
+        Form(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 15, 20, 15),
+                child: TextFormField(
+                  controller: fullNameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Full Name',
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 15, 20, 15),
+                child: TextFormField(
+                  controller: emailController,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 15, 20, 15),
+                child: TextFormField(
+                  controller: phoneController,
+                  decoration: const InputDecoration(
+                    labelText: 'Phone',
+                  ),
+                ),
+              ),
+              const SizedBox(
+                height: 10,
+              )
+            ],
+          ),
+        ),
+        Center(
+          child: ElevatedButton(
+            onPressed: () {
+              // Generate Ticket
+              Ticket ticket = Ticket(
+                userId: 'sample',
+                eventId: 'sample',
+                code: 'ASVF@243',
+                eventTitle: widget.event.title,
+                expiryDate: widget.event.end ??
+                    widget.event.start!.add(const Duration(days: 1)),
+                availed: false,
+                price: widget.ticketPrice,
+                type: widget.ticketType,
+                imageUrl: widget.event.imageUrl,
+              );
+
+              sampleTickets.add(ticket);
+
+              // Buy Ticket
+              showModalBottomSheet(
+                context: context,
+                builder: (context) {
+                  return TicketBuyerPhaseThree(
+                    ticket: ticket,
+                  );
+                },
+              );
+            },
+            style: ButtonStyle(
+              shape: WidgetStateProperty.all(
+                RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+            child: const Text('Confirm'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class TicketBuyerPhaseThree extends StatelessWidget {
+  const TicketBuyerPhaseThree({
+    super.key,
+    required this.ticket,
+  });
+
+  final Ticket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const SizedBox(
+          height: 20,
+        ),
+        SizedBox(
+          height: 400,
+          child: Stack(
+            alignment: Alignment.topCenter,
+            children: [
+              SvgPicture.asset('assets/images/ticket_token.svg'),
+              SizedBox(
+                width: 230,
+                child: Column(
+                  children: [
+                    const SizedBox(
+                      height: 20,
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Event: '),
+                        Text(ticket.eventTitle),
+                      ],
+                    ),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Type: '),
+                        Text(ticket.type),
+                      ],
+                    ),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Date: '),
+                        Text(dateTimeToFormattedString(ticket.expiryDate)),
+                      ],
+                    ),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Time: '),
+                        Text(dateTimeToHHMM(ticket.expiryDate)),
+                      ],
+                    ),
+                    const SizedBox(
+                      height: 70,
+                    ),
+                    SizedBox(
+                      width: screenWidth(context) - 220,
+                      child: QrImageView(
+                        data: ticket.code,
+                        dataModuleStyle: const QrDataModuleStyle(
+                          color: Colors.white,
+                          dataModuleShape: QrDataModuleShape.square,
+                        ),
+                        eyeStyle: const QrEyeStyle(
+                            color: Colors.white, eyeShape: QrEyeShape.square),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(
+          height: 20,
+        ),
+        ElevatedButton(
+          onPressed: () {
+            context.pop();
+            context.pop();
+            context.pop();
+          },
+          style: ButtonStyle(
+            shape: WidgetStateProperty.all(
+              RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+          child: const Text('Close'),
         ),
       ],
     );

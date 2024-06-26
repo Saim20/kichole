@@ -2,18 +2,20 @@ class KiUser {
   String name;
   String role;
   String email;
-  List<String> wishlistEvents;
-  List<String> following;
+  String profilePicUrl;
+  List<String>? wishlistEvents;
+  List<String>? following;
 
   KiUser({
     required this.name,
     required this.role,
     required this.email,
-    required this.wishlistEvents,
-    required this.following,
+    required this.profilePicUrl,
+    this.wishlistEvents,
+    this.following,
   });
 
-  Map<String,dynamic> toMap() {
+  Map<String, dynamic> toMap() {
     return {
       'name': name,
       'role': role,
@@ -23,13 +25,14 @@ class KiUser {
     };
   }
 
-  factory KiUser.fromMap(Map<String,dynamic> map) {
+  factory KiUser.fromMap(Map<String, dynamic> map) {
     return KiUser(
       name: map['name'],
       role: map['role'],
       email: map['email'],
-      wishlistEvents: List<String>.from(map['wishlistEvents']),
-      following: List<String>.from(map['following']),
+      profilePicUrl: map['profilePicUrl'],
+      // wishlistEvents: List<String>.from(map['wishlistEvents']),
+      // following: List<String>.from(map['following']),
     );
   }
 }

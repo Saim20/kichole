@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kichole/pages/wallet/tickets.dart';
+import 'package:kichole/pages/wallet/wishlist.dart';
+import 'package:kichole/widgets/user_avatar.dart';
 
 class WalletView extends StatefulWidget {
   const WalletView({super.key});
@@ -17,34 +19,51 @@ class _WalletViewState extends State<WalletView> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     _tabController = TabController(length: 2, vsync: this);
     return Scaffold(
-        body: Column(
-      children: [
-        const SizedBox(
-          height: 20,
-        ),
-        TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(
-              text: 'Tickets',
+      body: SafeArea(
+        child: Column(
+          children: [
+            const Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(20, 10, 10, 10),
+                    child: Text(
+                      'Your Purse',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                UserAvatar(),
+              ],
             ),
-            Tab(
-              text: 'Wishlist',
+            TabBar(
+              controller: _tabController,
+              tabAlignment: TabAlignment.start,
+              isScrollable: true,
+              tabs: const [
+                Tab(
+                  text: 'Tickets',
+                ),
+                Tab(
+                  text: 'Wishlist',
+                ),
+              ],
+            ),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: const [
+                  TicketsView(),
+                  WishlistView(),
+                ],
+              ),
             ),
           ],
         ),
-        Expanded(
-          child: TabBarView(
-            controller: _tabController,
-            children: const [
-              TicketsView(),
-              Center(
-                child: Text('Wishlist'),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ));
+      ),
+    );
   }
 }

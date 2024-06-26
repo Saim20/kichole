@@ -1,10 +1,8 @@
-import 'package:fast_cached_network_image/fast_cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:kichole/router.dart';
 import 'package:kichole/services/auth_provider.dart';
 import 'package:kichole/services/database_services.dart';
 import 'package:kichole/theme.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
@@ -13,9 +11,6 @@ void main() async {
   AuthProvider authProvider = AuthProvider(databaseServices: databaseServices);
 
   AppRouter appRouter = AppRouter();
-
-  String storageLocation = (await getApplicationDocumentsDirectory()).path;
-  await FastCachedImageConfig.init(subDir: storageLocation, clearCacheAfter: const Duration(days: 15));
 
   runApp(
     MainApp(

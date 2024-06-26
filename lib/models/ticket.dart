@@ -2,6 +2,8 @@ class Ticket {
   String userId;
   String eventId;
   String code;
+  int price;
+  String type;
   String imageUrl;
   String eventTitle;
   bool availed;
@@ -15,6 +17,8 @@ class Ticket {
     required this.expiryDate,
     required this.availed,
     required this.imageUrl,
+    required this.price,
+    required this.type,
   });
 
   Map<String, dynamic> toMap() {
@@ -26,6 +30,8 @@ class Ticket {
       'expiryDate': expiryDate,
       'availed': availed,
       'imageUrl': imageUrl,
+      'type': type,
+      'price': price,
     };
   }
 
@@ -38,6 +44,8 @@ class Ticket {
       expiryDate: map['expiryDate'].toDate(),
       availed: map['availed'],
       imageUrl: map['imageUrl'],
+      type: map['type'],
+      price: map['price'],
     );
   }
 }

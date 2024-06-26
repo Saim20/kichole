@@ -1,9 +1,11 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kichole/pages/discovery.dart';
 import 'package:kichole/pages/wallet.dart';
+import 'package:simple_shadow/simple_shadow.dart';
 
 class ShellPage extends StatefulWidget {
   const ShellPage({
@@ -23,82 +25,111 @@ class _ShellPageState extends State<ShellPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBody: true,
       body: widget.child,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(100),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: Theme.of(context).colorScheme.primary,
-        child: Transform.rotate(
-          angle: 0.12,
-          child: const Icon(
-            Icons.question_mark,
-            size: 50,
-            shadows: [
-              BoxShadow(
-                color: Colors.black,
-                blurRadius: 7,
-              ),
-            ],
-          ),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      // floatingActionButton: FloatingActionButton(
+      //   onPressed: () {},
+      //   shape: RoundedRectangleBorder(
+      //     borderRadius: BorderRadius.circular(100),
+      //   ),
+      //   backgroundColor: Colors.transparent,
+      //   elevation: 0,
+      //   foregroundColor: Theme.of(context).colorScheme.primary,
+      //   child: Transform.scale(
+      //     scale: 4,
+      //     child: Padding(
+      //       padding: const EdgeInsets.only(top: 10),
+      //       child: SvgPicture.asset(
+      //         'assets/logos/kichole.svg',
+      //       ),
+      //     ),
+      //   ),
+      // ),
+      // floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: BottomAppBar(
-        shape: const CircularNotchedRectangle(),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            BottomAppBarButton(
-              index: 0,
-              selected: selected,
-              icon: Icons.star,
-              onPressed: (index) {
-                setState(() {
-                  selected = index;
-                });
-                context.go(DiscoveryView.routeName);
-              },
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: InkWell(
+                onTap: () {
+                  setState(() {
+                    selected = 0;
+                  });
+                  context.go(DiscoveryView.routeName);
+                },
+                child: SvgPicture.asset(
+                  selected == 0
+                      ? 'assets/logos/discover-selected.svg'
+                      : 'assets/logos/discover.svg',
+                  height: 48,
+                ),
+              ),
             ),
-            BottomAppBarButton(
-              index: 1,
-              selected: selected,
-              icon: Icons.yard,
-              onPressed: (index) {
+            InkWell(
+              onTap: () {
                 setState(() {
-                  selected = index;
-                });
-                // context.go(DiscoveryView.routeName);
-              },
-            ),
-            const SizedBox(
-              width: 10,
-            ),
-            BottomAppBarButton(
-              index: 2,
-              selected: selected,
-              icon: Icons.wallet,
-              onPressed: (index) {
-                setState(() {
-                  selected = index;
+                  selected = 1;
                 });
                 context.go(WalletView.routeName);
               },
+              child: SvgPicture.asset(
+                selected == 1
+                    ? 'assets/logos/cart-selected.svg'
+                    : 'assets/logos/cart.svg',
+                height: 45,
+              ),
             ),
-            BottomAppBarButton(
-              index: 3,
-              selected: selected,
-              icon: Icons.settings,
-              onPressed: (index) {
+            InkWell(
+              onTap: () {
                 setState(() {
-                  selected = index;
+                  selected = 2;
                 });
-                // context.go(DiscoveryView.routeName);
               },
+              child: Transform.scale(
+                scale: 4,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: SimpleShadow(
+                    offset: const Offset(0, 0),
+                    sigma: 2,
+                    opacity: 1,
+                    child: SvgPicture.asset(
+                      'assets/logos/kichole.svg',
+                      height: 80,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            InkWell(
+              onTap: () {
+                setState(() {
+                  selected = 3;
+                });
+              },
+              child: SvgPicture.asset(
+                selected == 3
+                    ? 'assets/logos/location-selected.svg'
+                    : 'assets/logos/location.svg',
+                height: 42,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: InkWell(
+                onTap: () {
+                  setState(() {
+                    selected = 4;
+                  });
+                },
+                child: SvgPicture.asset(
+                  selected == 4
+                      ? 'assets/logos/profile-selected.svg'
+                      : 'assets/logos/profile.svg',
+                  height: 45,
+                ),
+              ),
             ),
           ],
         ),
@@ -118,7 +149,7 @@ class BottomAppBarButton extends StatefulWidget {
 
   final int index;
   final int selected;
-  final IconData icon;
+  final Widget icon;
   final Function(int index) onPressed;
 
   @override
@@ -129,9 +160,7 @@ class _BottomAppBarButtonState extends State<BottomAppBarButton> {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      icon: Icon(
-        widget.icon,
-      ),
+      icon: widget.icon,
       onPressed: () {
         widget.onPressed(widget.index);
       },

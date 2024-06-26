@@ -2,16 +2,14 @@ class Event {
   String title;
   String category;
   String imageUrl;
-  int tickets;
   String id;
-  int? ticketPrice;
   int? likes;
+  Map<String, (int price, int limit)>? ticketData;
   double? latitude;
   double? longitude;
   String? description;
   String? address;
   String? refundPolicy;
-  String? host;
   String? hostId;
   String? dressCode;
   List<String> otherTiles;
@@ -23,13 +21,10 @@ class Event {
     required this.category,
     required this.imageUrl,
     required this.id,
-    required this.tickets,
     this.latitude,
     this.longitude,
     this.description,
-    this.host,
     this.hostId,
-    this.ticketPrice,
     this.refundPolicy,
     this.address,
     this.start,
@@ -37,32 +32,48 @@ class Event {
     this.dressCode,
     this.otherTiles = const [],
     this.likes,
+    this.ticketData,
   });
 
   Map<String, dynamic> toMap() {
+    List<String> ticketDataList = [];
+    if (ticketData != null) {
+      ticketData!.forEach((key, value) {
+        String priceJson = '{';
+        priceJson += '"type": "$key",';
+        priceJson += '"price": ${value.$1},';
+        priceJson += '"total": ${value.$2}';
+        priceJson += '}';
+        ticketDataList.add(priceJson);
+      });
+    }
     return {
       'title': title,
       'category': category,
       'latitude': latitude,
       'longitude': longitude,
       'description': description,
-      'host': host,
       'hostId': hostId,
       'startDate': start,
       'endDate': end,
       'imageUrl': imageUrl,
-      'price': ticketPrice,
       'refundPolicy': refundPolicy,
       'address': address,
       'dressCode': dressCode,
       'otherTiles': otherTiles,
       'likes': likes,
+      'ticketData': ticketDataList,
     };
   }
 
   factory Event.fromMap(Map<String, dynamic> map, String id, int tickets) {
+    Map<String, (int price, int limit)> ticketData = {};
+    List<dynamic> ticketDataList = map['ticketData'];
+    ticketDataList.forEach((element) {
+      Map<String, dynamic> ticketDataMap = element;
+      ticketData[ticketDataMap['type']] = (ticketDataMap['price'], ticketDataMap['total']);
+    });
     return Event(
-      tickets: tickets,
       id: id,
       title: map['title'],
       category: map['category'],
@@ -70,9 +81,7 @@ class Event {
       latitude: map['latitude'],
       longitude: map['longitude'],
       description: map['description'],
-      host: map['host'],
       hostId: map['hostId'],
-      ticketPrice: map['price'],
       refundPolicy: map['refundPolicy'],
       address: map['address'],
       start: map['date'].toDate(),
@@ -80,16 +89,16 @@ class Event {
       dressCode: map['dressCode'],
       otherTiles: List<String>.from(map['otherTiles']),
       likes: map['likes'],
+      ticketData: ticketData,
     );
   }
 
-  factory Event.fromRtdbMap(Map<String, dynamic> map, String id) {
+  factory Event.fromRtdbObject(dynamic object, String id) {
     return Event(
       id: id,
-      title: map['title'],
-      category: map['category'],
-      imageUrl: map['imageUrl'],
-      tickets: map['tickets'],
+      title: object['title'],
+      category: object['category'],
+      imageUrl: object['imageUrl'],
     );
   }
 }
