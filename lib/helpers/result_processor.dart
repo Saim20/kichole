@@ -9,6 +9,8 @@ void resultProcessor(
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(successMessage),
+        behavior: SnackBarBehavior.floating,
+        showCloseIcon: true,
       ),
     );
   } else {
@@ -16,6 +18,8 @@ void resultProcessor(
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(result),
+        behavior: SnackBarBehavior.floating,
+        showCloseIcon: true,
       ),
     );
   }

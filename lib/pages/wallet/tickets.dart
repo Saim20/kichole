@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:kichole/models/ticket.dart';
-import 'package:kichole/samples.dart';
+import 'package:kichole/data/samples.dart';
 
 class TicketsView extends StatefulWidget {
   const TicketsView({super.key});

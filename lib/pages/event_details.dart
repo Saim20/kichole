@@ -1,5 +1,11 @@
+// ignore_for_file: use_build_context_synchronously
+
+import 'dart:developer';
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bkash/flutter_bkash.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kichole/helpers/date_time_helpers.dart';
@@ -7,8 +13,11 @@ import 'package:kichole/helpers/responsiveness.dart';
 import 'package:kichole/models/event.dart';
 import 'package:kichole/models/ticket.dart';
 import 'package:kichole/pages/wallet/event_acctions.dart';
-import 'package:kichole/samples.dart';
+import 'package:kichole/data/samples.dart';
+import 'package:kichole/services/data_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class EventDetailsView extends StatefulWidget {
   const EventDetailsView({
@@ -223,7 +232,8 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                                     const EdgeInsets.fromLTRB(10, 0, 10, 0),
                                 child: ListTile(
                                   leading: const Icon(Icons.receipt),
-                                  title: Text(widget.event.refundPolicy!),
+                                  title: Text(widget.event.refundPolicy ??
+                                      'No refund applicable'),
                                 ),
                               ),
                               if (widget.event.dressCode != null)
@@ -330,11 +340,30 @@ class _EventDetailsViewState extends State<EventDetailsView> {
   }
 }
 
+// ? Ticket buying Functionality
+// ? This occurs in four stages
+// ? 
+// ?
+// ?
+// ?
+// ?
+// ?
+// ?
+// ?
+// ?
+// ?
+// ?
+// ?
+// ?
+// ?
+
 class TicketBuyer extends StatefulWidget {
   const TicketBuyer({
     super.key,
     required this.event,
   });
+
+  /// Initiates the buying mechanism
 
   final Event event;
 
@@ -529,42 +558,58 @@ class _TicketBuyerPhaseTwoState extends State<TicketBuyerPhaseTwo> {
           ),
         ),
         Center(
-          child: ElevatedButton(
-            onPressed: () {
-              // Generate Ticket
-              Ticket ticket = Ticket(
-                userId: 'sample',
-                eventId: 'sample',
-                code: 'ASVF@243',
-                eventTitle: widget.event.title,
-                expiryDate: widget.event.end ??
-                    widget.event.start!.add(const Duration(days: 1)),
-                availed: false,
-                price: widget.ticketPrice,
-                type: widget.ticketType,
-                imageUrl: widget.event.imageUrl,
-              );
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              ElevatedButton(
+                onPressed: () {
+                  context.pop();
+                },
+                style: ButtonStyle(
+                  shape: WidgetStateProperty.all(
+                    RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+                child: const Text('Close'),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  // Generate Ticket
+                  Ticket ticket = Ticket(
+                    userId: 'sample',
+                    eventId: 'sample',
+                    code: 'ASVF@243',
+                    eventTitle: widget.event.title,
+                    expiryDate: widget.event.end ??
+                        widget.event.start!.add(const Duration(days: 1)),
+                    availed: false,
+                    price: widget.ticketPrice,
+                    type: widget.ticketType,
+                    imageUrl: widget.event.imageUrl,
+                  );
 
-              sampleTickets.add(ticket);
-
-              // Buy Ticket
-              showModalBottomSheet(
-                context: context,
-                builder: (context) {
-                  return TicketBuyerPhaseThree(
-                    ticket: ticket,
+                  sampleTickets.add(ticket);
+                  showModalBottomSheet(
+                    context: context,
+                    builder: (context) {
+                      return TicketBuyerPhaseThree(
+                        ticket: ticket,
+                      );
+                    },
                   );
                 },
-              );
-            },
-            style: ButtonStyle(
-              shape: WidgetStateProperty.all(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                style: ButtonStyle(
+                  shape: WidgetStateProperty.all(
+                    RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
                 ),
+                child: const Text('Confirm'),
               ),
-            ),
-            child: const Text('Confirm'),
+            ],
           ),
         ),
       ],
@@ -574,6 +619,181 @@ class _TicketBuyerPhaseTwoState extends State<TicketBuyerPhaseTwo> {
 
 class TicketBuyerPhaseThree extends StatelessWidget {
   const TicketBuyerPhaseThree({
+    super.key,
+    required this.ticket,
+  });
+
+  final Ticket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const SizedBox(
+          height: 20,
+        ),
+        ListTile(
+          leading: CircleAvatar(
+            radius: 20,
+            child: Image.asset('assets/icons/bkash.png'),
+          ),
+          title: const Text('Add bkash payment method'),
+          onTap: () async {
+            final bkash = FlutterBkash(
+              bkashCredentials: context.read<DataProvider>().bkashCredentials,
+            );
+
+            try {
+              final agreement = await bkash.createAgreement(context: context);
+              context.read<DataProvider>().savePayment(
+                    name: 'Bkash',
+                    msisdn: agreement.customerMsisdn,
+                    id: agreement.agreementId,
+                  );
+              log(agreement.toString());
+            } on BkashFailure catch (e) {
+              log(e.message);
+              showDialog(
+                context: context,
+                builder: (context) {
+                  return AlertDialog(
+                    title: const Text('Error'),
+                    content: Text(e.message),
+                    actions: [
+                      TextButton(
+                        onPressed: () {
+                          context.pop();
+                        },
+                        child: const Text('Close'),
+                      )
+                    ],
+                  );
+                },
+              );
+            }
+          },
+        ),
+        ListTile(
+          leading: CircleAvatar(
+            radius: 20,
+            child: Image.asset('assets/icons/bkash.png'),
+          ),
+          title: const Text('Pay directly'),
+          onTap: () async {
+            final bkash = FlutterBkash(
+              bkashCredentials: context.read<DataProvider>().bkashCredentials,
+            );
+
+            try {
+              final response = await bkash.pay(
+                context: context,
+                amount: ticket.price.toDouble(),
+                merchantInvoiceNumber: math.Random().nextInt(100000).toString(),
+              );
+              log(response.toString());
+            } on BkashFailure catch (e) {
+              log(e.message);
+              showDialog(
+                context: context,
+                builder: (context) {
+                  return AlertDialog(
+                    title: const Text('Error'),
+                    content: Text(e.message),
+                    actions: [
+                      TextButton(
+                        onPressed: () {
+                          context.pop();
+                        },
+                        child: const Text('Close'),
+                      )
+                    ],
+                  );
+                },
+              );
+            }
+          },
+        ),
+        ...context.watch<DataProvider>().savedPayments.map(
+          (method) {
+            return ListTile(
+              leading: CircleAvatar(
+                radius: 20,
+                child: Image.asset('assets/icons/bkash.png'),
+              ),
+              title: Text(method.name),
+              subtitle: Text(method.msisdn),
+              onTap: () async {
+                final bkash = FlutterBkash(
+                  bkashCredentials:
+                      context.read<DataProvider>().bkashCredentials,
+                );
+
+                try {
+                  final payment = await bkash.payWithAgreement(
+                    agreementId: method.id,
+                    context: context,
+                    amount: ticket.price.toDouble(),
+                    marchentInvoiceNumber:
+                        math.Random().nextInt(100000).toString(),
+                  );
+
+                  log(payment.toString());
+
+                  showModalBottomSheet(
+                    context: context,
+                    builder: (context) {
+                      return TicketBuyerPhaseFour(
+                        ticket: ticket,
+                      );
+                    },
+                  );
+                } on BkashFailure catch (e) {
+                  log(e.message);
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return AlertDialog(
+                        title: const Text('Error'),
+                        content: Text(e.message),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              context.pop();
+                            },
+                            child: const Text('Close'),
+                          )
+                        ],
+                      );
+                    },
+                  );
+                }
+              },
+            );
+          },
+        ),
+        const SizedBox(
+          height: 20,
+        ),
+        ElevatedButton(
+          onPressed: () {
+            context.pop();
+          },
+          style: ButtonStyle(
+            shape: WidgetStateProperty.all(
+              RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+          child: const Text('Cancel'),
+        ),
+      ],
+    );
+  }
+}
+
+class TicketBuyerPhaseFour extends StatelessWidget {
+  const TicketBuyerPhaseFour({
     super.key,
     required this.ticket,
   });
@@ -663,6 +883,7 @@ class TicketBuyerPhaseThree extends StatelessWidget {
         ),
         ElevatedButton(
           onPressed: () {
+            context.pop();
             context.pop();
             context.pop();
             context.pop();

@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kichole/pages/discovery.dart';
+import 'package:kichole/pages/loading.dart';
+import 'package:kichole/pages/login.dart';
 import 'package:kichole/pages/wallet.dart';
+import 'package:kichole/services/auth_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:simple_shadow/simple_shadow.dart';
 
 class ShellPage extends StatefulWidget {
@@ -22,48 +26,38 @@ class ShellPage extends StatefulWidget {
 class _ShellPageState extends State<ShellPage> {
   int selected = 0;
 
+  
+
   @override
   Widget build(BuildContext context) {
+    if (context.watch<AuthProvider>().loggedIn == false) {
+      return const LoginView();
+    } else if (context.watch<AuthProvider>().user == null) {
+      return const LoadingView();
+    }
+    return home(context);
+  }
+
+  Scaffold home(BuildContext context) {
+    log(selected);
     return Scaffold(
       body: widget.child,
-      // floatingActionButton: FloatingActionButton(
-      //   onPressed: () {},
-      //   shape: RoundedRectangleBorder(
-      //     borderRadius: BorderRadius.circular(100),
-      //   ),
-      //   backgroundColor: Colors.transparent,
-      //   elevation: 0,
-      //   foregroundColor: Theme.of(context).colorScheme.primary,
-      //   child: Transform.scale(
-      //     scale: 4,
-      //     child: Padding(
-      //       padding: const EdgeInsets.only(top: 10),
-      //       child: SvgPicture.asset(
-      //         'assets/logos/kichole.svg',
-      //       ),
-      //     ),
-      //   ),
-      // ),
-      // floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: BottomAppBar(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: InkWell(
-                onTap: () {
-                  setState(() {
-                    selected = 0;
-                  });
-                  context.go(DiscoveryView.routeName);
-                },
-                child: SvgPicture.asset(
-                  selected == 0
-                      ? 'assets/logos/discover-selected.svg'
-                      : 'assets/logos/discover.svg',
-                  height: 48,
-                ),
+            InkWell(
+              onTap: () {
+                setState(() {
+                  selected = 0;
+                });
+                context.go(DiscoveryView.routeName);
+              },
+              child: Image.asset(
+                selected == 0
+                    ? 'assets/icons/discover-selected.png'
+                    : 'assets/icons/discover.png',
+                height: 40,
               ),
             ),
             InkWell(
@@ -73,11 +67,11 @@ class _ShellPageState extends State<ShellPage> {
                 });
                 context.go(WalletView.routeName);
               },
-              child: SvgPicture.asset(
+              child: Image.asset(
                 selected == 1
-                    ? 'assets/logos/cart-selected.svg'
-                    : 'assets/logos/cart.svg',
-                height: 45,
+                    ? 'assets/icons/cart-selected.png'
+                    : 'assets/icons/cart.png',
+                height: 40,
               ),
             ),
             InkWell(
@@ -95,7 +89,7 @@ class _ShellPageState extends State<ShellPage> {
                     sigma: 2,
                     opacity: 1,
                     child: SvgPicture.asset(
-                      'assets/logos/kichole.svg',
+                      'assets/icons/kichole.svg',
                       height: 80,
                     ),
                   ),
@@ -108,27 +102,24 @@ class _ShellPageState extends State<ShellPage> {
                   selected = 3;
                 });
               },
-              child: SvgPicture.asset(
+              child: Image.asset(
                 selected == 3
-                    ? 'assets/logos/location-selected.svg'
-                    : 'assets/logos/location.svg',
-                height: 42,
+                    ? 'assets/icons/location-selected.png'
+                    : 'assets/icons/location.png',
+                height: 40,
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 3),
-              child: InkWell(
-                onTap: () {
-                  setState(() {
-                    selected = 4;
-                  });
-                },
-                child: SvgPicture.asset(
-                  selected == 4
-                      ? 'assets/logos/profile-selected.svg'
-                      : 'assets/logos/profile.svg',
-                  height: 45,
-                ),
+            InkWell(
+              onTap: () {
+                setState(() {
+                  selected = 4;
+                });
+              },
+              child: Image.asset(
+                selected == 4
+                    ? 'assets/icons/profile-selected.png'
+                    : 'assets/icons/profile.png',
+                height: 40,
               ),
             ),
           ],

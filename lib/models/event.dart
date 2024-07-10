@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class Event {
   String title;
   String category;
@@ -35,6 +37,15 @@ class Event {
     this.ticketData,
   });
 
+  String toJson(){
+    return jsonEncode(toMap());
+  }
+
+  factory Event.fromJson(String json) {
+    Map<String, dynamic> map = jsonDecode(json);
+    return Event.fromJsonMap(map);
+  }
+
   Map<String, dynamic> toMap() {
     List<String> ticketDataList = [];
     if (ticketData != null) {
@@ -48,57 +59,76 @@ class Event {
       });
     }
     return {
+      'id': id,
       'title': title,
       'category': category,
       'latitude': latitude,
       'longitude': longitude,
       'description': description,
       'hostId': hostId,
-      'startDate': start,
-      'endDate': end,
-      'imageUrl': imageUrl,
+      'startDate': start.toString(),
+      'endDate': end.toString(),
+      'imageURL': imageUrl,
       'refundPolicy': refundPolicy,
       'address': address,
       'dressCode': dressCode,
       'otherTiles': otherTiles,
       'likes': likes,
-      'ticketData': ticketDataList,
+      'tickets': ticketDataList,
     };
   }
 
-  factory Event.fromMap(Map<String, dynamic> map, String id, int tickets) {
+  factory Event.fromMap(Map<String, dynamic> map, String id) {
     Map<String, (int price, int limit)> ticketData = {};
-    List<dynamic> ticketDataList = map['ticketData'];
-    ticketDataList.forEach((element) {
+    List<dynamic> ticketDataList = map['tickets'];
+    for (var element in ticketDataList) {
       Map<String, dynamic> ticketDataMap = element;
-      ticketData[ticketDataMap['type']] = (ticketDataMap['price'], ticketDataMap['total']);
-    });
+      ticketData[ticketDataMap['ticketType']] = (ticketDataMap['price'], ticketDataMap['totalAvailable']);
+    }
     return Event(
       id: id,
       title: map['title'],
       category: map['category'],
-      imageUrl: map['imageUrl'],
+      imageUrl: map['imageURL'],
       latitude: map['latitude'],
       longitude: map['longitude'],
       description: map['description'],
       hostId: map['hostId'],
       refundPolicy: map['refundPolicy'],
       address: map['address'],
-      start: map['date'].toDate(),
+      start: map['startDate'].toDate(),
       end: map['endDate'].toDate(),
       dressCode: map['dressCode'],
-      otherTiles: List<String>.from(map['otherTiles']),
+      otherTiles: map['otherTiles'] == null?[]: List<String>.from(map['otherTiles']),
       likes: map['likes'],
       ticketData: ticketData,
     );
   }
 
-  factory Event.fromRtdbObject(dynamic object, String id) {
+    factory Event.fromJsonMap(Map<String, dynamic> map) {
+    Map<String, (int price, int limit)> ticketData = {};
+    List<dynamic> ticketDataList = map['tickets'];
+    for (var element in ticketDataList) {
+      Map<String, dynamic> ticketDataMap = jsonDecode(element);
+      ticketData[ticketDataMap['type']] = (ticketDataMap['price'], ticketDataMap['total']);
+    }
     return Event(
-      id: id,
-      title: object['title'],
-      category: object['category'],
-      imageUrl: object['imageUrl'],
+      id: map['id'],
+      title: map['title'],
+      category: map['category'],
+      imageUrl: map['imageURL'],
+      latitude: map['latitude'],
+      longitude: map['longitude'],
+      description: map['description'],
+      hostId: map['hostId'],
+      refundPolicy: map['refundPolicy'],
+      address: map['address'],
+      start: DateTime.parse( map['startDate']),
+      end: DateTime.parse( map['endDate']),
+      dressCode: map['dressCode'],
+      otherTiles: map['otherTiles'] == null?[]: List<String>.from(map['otherTiles']),
+      likes: map['likes'],
+      ticketData: ticketData,
     );
   }
 }

@@ -1,17 +1,20 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kichole/data/categories.dart';
 import 'package:kichole/helpers/responsiveness.dart';
 import 'package:kichole/pages/event_details.dart';
 import 'package:kichole/pages/wallet/event_acctions.dart';
-import 'package:kichole/samples.dart';
+import 'package:kichole/services/data_provider.dart';
 import 'package:kichole/widgets/user_avatar.dart';
+import 'package:provider/provider.dart';
+import 'package:vimeo_video_player/vimeo_video_player.dart';
 
 class DiscoveryView extends StatefulWidget {
   const DiscoveryView({super.key});
 
-  static const routeName = '/';
+  static const routeName = '/discovery';
 
   @override
   State<DiscoveryView> createState() => _DiscoveryViewState();
@@ -23,8 +26,20 @@ class _DiscoveryViewState extends State<DiscoveryView>
   bool get wantKeepAlive => true;
 
   @override
+  void initState() {
+    context.read<DataProvider>().getEvents();
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     super.build(context);
+    if (context.watch<DataProvider>().events == null ||
+        context.watch<DataProvider>().events!.isEmpty) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
     return Scaffold(
       body: ListView(
         children: [
@@ -75,14 +90,17 @@ class _DiscoveryViewState extends State<DiscoveryView>
                           onTap: () {
                             context.push(
                               EventDetailsView.routeName,
-                              extra: sampleEvents[0],
+                              extra: context.read<DataProvider>().events![0],
                             );
                           },
                           child: Card(
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(8),
                               child: CachedNetworkImage(
-                                imageUrl:sampleEvents[0].imageUrl,
+                                imageUrl: context
+                                    .read<DataProvider>()
+                                    .events![0]
+                                    .imageUrl,
                                 fit: BoxFit.cover,
                               ),
                             ),
@@ -99,14 +117,17 @@ class _DiscoveryViewState extends State<DiscoveryView>
                           onTap: () {
                             context.push(
                               EventDetailsView.routeName,
-                              extra: sampleEvents[1],
+                              extra: context.read<DataProvider>().events![1],
                             );
                           },
                           child: Card(
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(8),
                               child: CachedNetworkImage(
-                                imageUrl:sampleEvents[1].imageUrl,
+                                imageUrl: context
+                                    .read<DataProvider>()
+                                    .events![1]
+                                    .imageUrl,
                                 fit: BoxFit.cover,
                               ),
                             ),
@@ -125,10 +146,14 @@ class _DiscoveryViewState extends State<DiscoveryView>
                     child: Card(
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
-                        child: CachedNetworkImage(
-                          imageUrl:
-                              'https://firebasestorage.googleapis.com/v0/b/ki-chole-17edf.appspot.com/o/samples%2F3.png?alt=media&token=847351f1-55bd-4f90-823f-7ed3c37c9177',
-                          fit: BoxFit.cover,
+                        child: VimeoVideoPlayer(
+                          url: 'https://vimeo.com/980431021',
+                          dioOptionsForVimeoVideoConfig: Options(
+                            headers: {
+                              'Authorization':
+                                  'Bearer 57d1d006700ce5d29795b62f5ad8918a',
+                            },
+                          ),
                         ),
                       ),
                     ),
@@ -149,14 +174,17 @@ class _DiscoveryViewState extends State<DiscoveryView>
                       onTap: () {
                         context.push(
                           EventDetailsView.routeName,
-                          extra: sampleEvents[2],
+                          extra: context.read<DataProvider>().events![2],
                         );
                       },
                       child: Card(
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: CachedNetworkImage(
-                            imageUrl:sampleEvents[2].imageUrl,
+                            imageUrl: context
+                                .read<DataProvider>()
+                                .events![2]
+                                .imageUrl,
                             fit: BoxFit.cover,
                           ),
                         ),
@@ -175,14 +203,17 @@ class _DiscoveryViewState extends State<DiscoveryView>
                       onTap: () {
                         context.push(
                           EventDetailsView.routeName,
-                          extra: sampleEvents[3],
+                          extra: context.read<DataProvider>().events![3],
                         );
                       },
                       child: Card(
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: CachedNetworkImage(
-                            imageUrl:sampleEvents[3].imageUrl,
+                            imageUrl: context
+                                .read<DataProvider>()
+                                .events![3]
+                                .imageUrl,
                             fit: BoxFit.cover,
                           ),
                         ),
@@ -204,7 +235,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                     onTap: () {
                       context.push(
                         EventDetailsView.routeName,
-                        extra: sampleEvents[12],
+                        extra: context.read<DataProvider>().events![3],
                       );
                     },
                     child: LayoutBuilder(builder: (context, constraints) {
@@ -212,7 +243,10 @@ class _DiscoveryViewState extends State<DiscoveryView>
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: CachedNetworkImage(
-                            imageUrl:sampleEvents[12].imageUrl,
+                            imageUrl: context
+                                .read<DataProvider>()
+                                .events![3]
+                                .imageUrl,
                             fit: BoxFit.cover,
                             width: constraints.maxWidth,
                             height: constraints.maxHeight,
@@ -224,7 +258,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                   Positioned(
                     top: 20,
                     right: 20,
-                    child: actionsRow(sampleEvents[12]),
+                    child: actionsRow(context.read<DataProvider>().events![3]),
                   ),
                 ],
               ),
@@ -248,7 +282,9 @@ class _DiscoveryViewState extends State<DiscoveryView>
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     children: [
-                      ...(sampleEvents
+                      ...(context
+                              .read<DataProvider>()
+                              .events!
                               .where((event) => event.category == category)
                               .toList())
                           .map(
@@ -272,7 +308,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                                           borderRadius:
                                               BorderRadius.circular(8),
                                           child: CachedNetworkImage(
-                                            imageUrl:event.imageUrl,
+                                            imageUrl: event.imageUrl,
                                             fit: BoxFit.cover,
                                             width: constraints.maxWidth,
                                             height: constraints.maxHeight,

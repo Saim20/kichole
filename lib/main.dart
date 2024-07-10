@@ -1,14 +1,24 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:kichole/router.dart';
+import 'package:kichole/data/firebase_options.dart';
+import 'package:kichole/services/router.dart';
 import 'package:kichole/services/auth_provider.dart';
-import 'package:kichole/services/database_services.dart';
-import 'package:kichole/theme.dart';
+import 'package:kichole/services/data_provider.dart';
+import 'package:kichole/data/theme.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
 void main() async {
-  DatabaseServices databaseServices = DatabaseServices();
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // * Initialize firebase
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  DataProvider databaseServices = DataProvider();
   AuthProvider authProvider = AuthProvider(databaseServices: databaseServices);
+  authProvider.registerAuthStateChangesListener();
 
   AppRouter appRouter = AppRouter();
 
@@ -16,6 +26,7 @@ void main() async {
     MainApp(
       providers: [
         ChangeNotifierProvider(create: (_) => authProvider),
+        ChangeNotifierProvider(create: (_) => databaseServices),
       ],
       appRouter: appRouter,
     ),

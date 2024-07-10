@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "616317015741",
+    "firebase_url": "https://ki-chole-17edf-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "ki-chole-17edf",
+    "storage_bucket": "ki-chole-17edf.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:616317015741:android:e3ab6f91ea749803c6c9d4",
+        "android_client_info": {
+          "package_name": "com.kichole.kichole"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "616317015741-9r5dqe5619bh59dn6fd5o9ft7cuohfur.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kichole.kichole",
+            "certificate_hash": "d007572d168205a11e59e75c5179abff6548c616"
+          }
+        },
+        {
+          "client_id": "616317015741-885r0ebd4m5770cn5dmhsjn8irpprl55.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyANFI8MCwWCkl_4ExK2MYe_yIMMiyz12NE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "616317015741-885r0ebd4m5770cn5dmhsjn8irpprl55.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "616317015741-b1l8si7e3hqnouilafeks87ivj1dt5v5.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.kichole.kichole"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
