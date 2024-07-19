@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:kichole/pages/discovery.dart';
+import 'package:kichole/pages/wallet.dart';
+import 'package:simple_shadow/simple_shadow.dart';
+
+class HomeView extends StatefulWidget {
+  const HomeView({super.key});
+
+  @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> {
+  int selected = 0;
+  final PageController _pageController = PageController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: PageView(
+        controller: _pageController,
+        children: const [
+          DiscoveryView(),
+          WalletView(),
+          Placeholder(),
+          Placeholder(),
+        ],
+      ),
+      bottomNavigationBar: BottomAppBar(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            InkWell(
+              onTap: () {
+                setState(() {
+                  selected = 0;
+                  changePage(selected);
+                });
+              },
+              child: Image.asset(
+                selected == 0
+                    ? 'assets/icons/discover-selected.png'
+                    : 'assets/icons/discover.png',
+                height: 40,
+              ),
+            ),
+            InkWell(
+              onTap: () {
+                setState(() {
+                  selected = 1;
+                  changePage(selected);
+                });
+              },
+              child: Image.asset(
+                selected == 1
+                    ? 'assets/icons/cart-selected.png'
+                    : 'assets/icons/cart.png',
+                height: 40,
+              ),
+            ),
+            InkWell(
+              onTap: () {
+                setState(() {
+                  selected = 2;
+                  changePage(selected);
+                });
+              },
+              child: Transform.scale(
+                scale: 4,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: SimpleShadow(
+                    offset: const Offset(0, 0),
+                    sigma: 2,
+                    opacity: 1,
+                    child: SvgPicture.asset(
+                      'assets/icons/kichole.svg',
+                      height: 80,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            InkWell(
+              onTap: () {
+                setState(() {
+                  selected = 3;
+                  changePage(selected);
+                });
+              },
+              child: Image.asset(
+                selected == 3
+                    ? 'assets/icons/location-selected.png'
+                    : 'assets/icons/location.png',
+                height: 40,
+              ),
+            ),
+            InkWell(
+              onTap: () {
+                setState(() {
+                  selected = 4;
+                  changePage(selected);
+                });
+              },
+              child: Image.asset(
+                selected == 4
+                    ? 'assets/icons/profile-selected.png'
+                    : 'assets/icons/profile.png',
+                height: 40,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> changePage(int selected) {
+    return _pageController.animateToPage(selected,
+        duration: const Duration(milliseconds: 100), curve: Curves.bounceIn);
+  }
+}

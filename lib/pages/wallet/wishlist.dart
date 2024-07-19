@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kichole/helpers/date_time_helpers.dart';
 import 'package:kichole/pages/event_details.dart';
-import 'package:kichole/data/samples.dart';
 import 'package:kichole/services/data_provider.dart';
 import 'package:provider/provider.dart';
 

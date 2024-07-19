@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:kichole/models/event.dart';
 import 'package:kichole/pages/discovery.dart';
 import 'package:kichole/pages/event_details.dart';
-import 'package:kichole/pages/login.dart';
 import 'package:kichole/pages/shell.dart';
 import 'package:kichole/pages/sign_up.dart';
 import 'package:kichole/pages/wallet.dart';
@@ -18,24 +17,13 @@ class AppRouter {
   AppRouter() {
     router = GoRouter(
       navigatorKey: _rootNavigator,
-      initialLocation: DiscoveryView.routeName,
+      initialLocation: ShellPage.routeName,
       routes: [
-        ShellRoute(
-          routes: [
-            GoRoute(
-              path: DiscoveryView.routeName,
-              pageBuilder: (context, state) {
-                return const NoTransitionPage(child: DiscoveryView());
-              },
-            ),
-            GoRoute(
-              path: WalletView.routeName,
-              pageBuilder: (context, state) {
-                return const NoTransitionPage(child: WalletView());
-              },
-            ),
-          ],
-          builder: (context, state, child) => ShellPage(child: child),
+        GoRoute(
+          path: ShellPage.routeName,
+          pageBuilder: (context, state) {
+            return const NoTransitionPage(child: ShellPage());
+          },
         ),
         GoRoute(
           path: EventDetailsView.routeName,

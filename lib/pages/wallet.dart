@@ -12,7 +12,7 @@ class WalletView extends StatefulWidget {
   State<WalletView> createState() => _WalletViewState();
 }
 
-class _WalletViewState extends State<WalletView> with TickerProviderStateMixin {
+class _WalletViewState extends State<WalletView> with TickerProviderStateMixin, AutomaticKeepAliveClientMixin{
   TabController? _tabController;
 
   @override
@@ -66,4 +66,7 @@ class _WalletViewState extends State<WalletView> with TickerProviderStateMixin {
       ),
     );
   }
+  
+  @override
+  bool get wantKeepAlive => true;
 }

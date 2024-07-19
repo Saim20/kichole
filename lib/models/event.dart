@@ -37,7 +37,7 @@ class Event {
     this.ticketData,
   });
 
-  String toJson(){
+  String toJson() {
     return jsonEncode(toMap());
   }
 
@@ -83,7 +83,8 @@ class Event {
     List<dynamic> ticketDataList = map['tickets'];
     for (var element in ticketDataList) {
       Map<String, dynamic> ticketDataMap = element;
-      ticketData[ticketDataMap['ticketType']] = (ticketDataMap['price'], ticketDataMap['totalAvailable']);
+      ticketData[ticketDataMap['ticketType']] =
+          (ticketDataMap['price'], ticketDataMap['totalAvailable']);
     }
     return Event(
       id: id,
@@ -99,18 +100,20 @@ class Event {
       start: map['startDate'].toDate(),
       end: map['endDate'].toDate(),
       dressCode: map['dressCode'],
-      otherTiles: map['otherTiles'] == null?[]: List<String>.from(map['otherTiles']),
+      otherTiles:
+          map['otherTiles'] == null ? [] : List<String>.from(map['otherTiles']),
       likes: map['likes'],
       ticketData: ticketData,
     );
   }
 
-    factory Event.fromJsonMap(Map<String, dynamic> map) {
+  factory Event.fromJsonMap(Map<String, dynamic> map) {
     Map<String, (int price, int limit)> ticketData = {};
     List<dynamic> ticketDataList = map['tickets'];
     for (var element in ticketDataList) {
       Map<String, dynamic> ticketDataMap = jsonDecode(element);
-      ticketData[ticketDataMap['type']] = (ticketDataMap['price'], ticketDataMap['total']);
+      ticketData[ticketDataMap['type']] =
+          (ticketDataMap['price'], ticketDataMap['total']);
     }
     return Event(
       id: map['id'],
@@ -123,10 +126,11 @@ class Event {
       hostId: map['hostId'],
       refundPolicy: map['refundPolicy'],
       address: map['address'],
-      start: DateTime.parse( map['startDate']),
-      end: DateTime.parse( map['endDate']),
+      start: DateTime.parse(map['startDate']),
+      end: DateTime.parse(map['endDate']),
       dressCode: map['dressCode'],
-      otherTiles: map['otherTiles'] == null?[]: List<String>.from(map['otherTiles']),
+      otherTiles:
+          map['otherTiles'] == null ? [] : List<String>.from(map['otherTiles']),
       likes: map['likes'],
       ticketData: ticketData,
     );

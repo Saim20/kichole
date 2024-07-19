@@ -1,5 +1,3 @@
-import 'package:kichole/data/categories.dart';
-import 'package:kichole/models/event.dart';
 import 'package:kichole/models/ticket.dart';
 
 List<Ticket> sampleTickets = [

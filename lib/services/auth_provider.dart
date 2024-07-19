@@ -1,7 +1,7 @@
 import 'dart:developer';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:kichole/models/user.dart';
 import 'package:kichole/services/data_provider.dart';
@@ -56,14 +56,20 @@ class AuthProvider with ChangeNotifier {
 
   Future<String> signInWithGoogle() async {
     try {
-      GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-      GoogleSignInAuthentication googleAuth = await googleUser!.authentication;
-      AuthCredential credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
+      if (kIsWeb) {
+        GoogleAuthProvider googleProvider = GoogleAuthProvider();
+        await auth.signInWithPopup(googleProvider);
+      } else {
+        GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+        GoogleSignInAuthentication googleAuth =
+            await googleUser!.authentication;
+        AuthCredential credential = GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        );
 
-      await auth.signInWithCredential(credential);
+        await auth.signInWithCredential(credential);
+      }
 
       db.createUser(
         email: auth.currentUser!.email!,
