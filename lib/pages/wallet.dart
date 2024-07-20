@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:kichole/pages/wallet/tickets.dart';
-import 'package:kichole/pages/wallet/wishlist.dart';
+import 'package:kichole/pages/wallet/tickets_tab.dart';
+import 'package:kichole/pages/wallet/wishlist_tab.dart';
 import 'package:kichole/widgets/user_avatar.dart';
 
 class WalletView extends StatefulWidget {
@@ -12,7 +12,8 @@ class WalletView extends StatefulWidget {
   State<WalletView> createState() => _WalletViewState();
 }
 
-class _WalletViewState extends State<WalletView> with TickerProviderStateMixin, AutomaticKeepAliveClientMixin{
+class _WalletViewState extends State<WalletView>
+    with TickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   TabController? _tabController;
 
   @override
@@ -56,8 +57,8 @@ class _WalletViewState extends State<WalletView> with TickerProviderStateMixin, 
               child: TabBarView(
                 controller: _tabController,
                 children: const [
-                  TicketsView(),
-                  WishlistView(),
+                  TicketsTabView(),
+                  WishlistTabView(),
                 ],
               ),
             ),
@@ -66,7 +67,7 @@ class _WalletViewState extends State<WalletView> with TickerProviderStateMixin, 
       ),
     );
   }
-  
+
   @override
   bool get wantKeepAlive => true;
 }

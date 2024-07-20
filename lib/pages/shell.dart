@@ -5,21 +5,19 @@ import 'package:kichole/pages/login.dart';
 import 'package:kichole/services/auth_provider.dart';
 import 'package:provider/provider.dart';
 
-class ShellPage extends StatefulWidget {
-  const ShellPage({
+class ShellPageView extends StatefulWidget {
+  const ShellPageView({
     super.key,
   });
 
   static const routeName = '/';
 
   @override
-  State<ShellPage> createState() => _ShellPageState();
+  State<ShellPageView> createState() => _ShellPageViewState();
 }
 
-class _ShellPageState extends State<ShellPage> {
+class _ShellPageViewState extends State<ShellPageView> {
   int selected = 0;
-
-  
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +28,6 @@ class _ShellPageState extends State<ShellPage> {
     }
     return const HomeView();
   }
-
 }
 
 class BottomAppBarButton extends StatefulWidget {

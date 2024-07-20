@@ -15,36 +15,36 @@ import 'package:provider/single_child_widget.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // * Initialize firebase
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  
-  initializeFirebaseMessaging();
+  // // * Initialize firebase
+  // await Firebase.initializeApp(
+  //   options: DefaultFirebaseOptions.currentPlatform,
+  // );
 
-  // For apple platforms, ensure the APNS token is available before making any FCM plugin API calls
-  final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
-  if (apnsToken != null) {
-    // APNS token is available, make FCM plugin API requests...
-  }
+  // initializeFirebaseMessaging();
 
+  // // For apple platforms, ensure the APNS token is available before making any FCM plugin API calls
+  // final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+  // if (apnsToken != null) {
+  //   // APNS token is available, make FCM plugin API requests...
+  // }
 
-
-  DataProvider databaseServices = DataProvider();
-  AuthProvider authProvider = AuthProvider(databaseServices: databaseServices);
-  authProvider.registerAuthStateChangesListener();
+  // DataProvider databaseServices = DataProvider();
+  // AuthProvider authProvider = AuthProvider(databaseServices: databaseServices);
+  // authProvider.registerAuthStateChangesListener();
 
   AppRouter appRouter = AppRouter();
 
-  runApp(
-    MainApp(
-      providers: [
-        ChangeNotifierProvider(create: (_) => authProvider),
-        ChangeNotifierProvider(create: (_) => databaseServices),
-      ],
-      appRouter: appRouter,
-    ),
-  );
+  // runApp(
+  //   MainApp(
+  //     providers: [
+  //       ChangeNotifierProvider(create: (_) => authProvider),
+  //       ChangeNotifierProvider(create: (_) => databaseServices),
+  //     ],
+  //     appRouter: appRouter,
+  //   ),
+  // );
+
+  runApp(App(appRouter: appRouter));
 }
 
 class MainApp extends StatelessWidget {
@@ -61,13 +61,27 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: providers,
-      child: MaterialApp.router(
-        routerConfig: appRouter.router,
-        themeMode: ThemeMode.dark,
-        theme: lightTheme,
-        debugShowCheckedModeBanner: false,
-        darkTheme: darkTheme,
-      ),
+      child: App(appRouter: appRouter),
+    );
+  }
+}
+
+class App extends StatelessWidget {
+  const App({
+    super.key,
+    required this.appRouter,
+  });
+
+  final AppRouter appRouter;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      routerConfig: appRouter.router,
+      themeMode: ThemeMode.dark,
+      theme: lightTheme,
+      debugShowCheckedModeBanner: false,
+      darkTheme: darkTheme,
     );
   }
 }

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kichole/models/event.dart';
-import 'package:kichole/pages/discovery.dart';
+import 'package:kichole/models/ticket.dart';
 import 'package:kichole/pages/event_details.dart';
+import 'package:kichole/pages/forgot.dart';
 import 'package:kichole/pages/shell.dart';
 import 'package:kichole/pages/sign_up.dart';
-import 'package:kichole/pages/wallet.dart';
+import 'package:kichole/pages/test.dart';
+import 'package:kichole/pages/ticket_details.dart';
 
 final GlobalKey<NavigatorState> _rootNavigator = GlobalKey(debugLabel: 'root');
 final GlobalKey<NavigatorState> _shellNavigator =
@@ -17,12 +19,27 @@ class AppRouter {
   AppRouter() {
     router = GoRouter(
       navigatorKey: _rootNavigator,
-      initialLocation: ShellPage.routeName,
+      initialLocation: TestPageView.routeName,
       routes: [
         GoRoute(
-          path: ShellPage.routeName,
+          path: TestPageView.routeName,
           pageBuilder: (context, state) {
-            return const NoTransitionPage(child: ShellPage());
+            return const NoTransitionPage(child: TestPageView());
+          },
+        ),
+        GoRoute(
+          path: TicketDetailsView.routeName,
+          pageBuilder: (context, state) {
+            return NoTransitionPage(
+                child: TicketDetailsView(
+              ticket: state.extra as Ticket,
+            ));
+          },
+        ),
+        GoRoute(
+          path: ShellPageView.routeName,
+          pageBuilder: (context, state) {
+            return const NoTransitionPage(child: ShellPageView());
           },
         ),
         GoRoute(
@@ -38,6 +55,12 @@ class AppRouter {
           path: SignUpView.routeName,
           pageBuilder: (context, state) {
             return const NoTransitionPage(child: SignUpView());
+          },
+        ),
+        GoRoute(
+          path: ForgotPasswordView.routeName,
+          pageBuilder: (context, state) {
+            return const NoTransitionPage(child: ForgotPasswordView());
           },
         ),
       ],

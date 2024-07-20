@@ -83,4 +83,14 @@ class AuthProvider with ChangeNotifier {
       return 'Failed to sign in with Google';
     }
   }
+
+  Future<String> sendPasswordResetLink(String email) async {
+    try {
+      auth.sendPasswordResetEmail(email: email);
+      return 'success';
+    } catch (e) {
+      log(e.toString());
+      return 'Failed to send link';
+    }
+  }
 }

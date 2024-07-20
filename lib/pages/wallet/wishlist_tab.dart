@@ -6,14 +6,14 @@ import 'package:kichole/pages/event_details.dart';
 import 'package:kichole/services/data_provider.dart';
 import 'package:provider/provider.dart';
 
-class WishlistView extends StatefulWidget {
-  const WishlistView({super.key});
+class WishlistTabView extends StatefulWidget {
+  const WishlistTabView({super.key});
 
   @override
-  State<WishlistView> createState() => _WishlistViewState();
+  State<WishlistTabView> createState() => _WishlistTabViewState();
 }
 
-class _WishlistViewState extends State<WishlistView> {
+class _WishlistTabViewState extends State<WishlistTabView> {
   @override
   Widget build(BuildContext context) {
     return ListView(

@@ -1,10 +1,9 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kichole/helpers/result_processor.dart';
 import 'package:kichole/helpers/validators.dart';
+import 'package:kichole/pages/forgot.dart';
 import 'package:kichole/pages/sign_up.dart';
 import 'package:kichole/services/auth_provider.dart';
 import 'package:kichole/widgets/loading_button.dart';
@@ -96,7 +95,7 @@ class _LoginViewState extends State<LoginView> {
                 ),
                 TextButton(
                   onPressed: () {
-                    // TODO: Implement forgot password logic
+                    context.push(ForgotPasswordView.routeName);
                   },
                   child: const Text('Forgot Password?'),
                 ),
