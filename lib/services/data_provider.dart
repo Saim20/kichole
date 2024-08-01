@@ -12,6 +12,8 @@ class DataProvider with ChangeNotifier {
   FirebaseFirestore firestore = FirebaseFirestore.instance;
   SharedPreferences? prefs;
 
+  KiUser? user;
+
   // ! Bkash Live Credentials
   // BkashCredentials bkashCredentials = const BkashCredentials(
   //   username: '01329661013',
@@ -31,7 +33,7 @@ class DataProvider with ChangeNotifier {
 
   DateTime? lastFetched;
 
-  List<Event>? events;
+  Map<String, Event>? events;
 
   List<SavedPayment> savedPayments = [];
 
@@ -41,16 +43,43 @@ class DataProvider with ChangeNotifier {
 
   initialize() async {
     prefs = await SharedPreferences.getInstance();
+    // prefs!.clear();
     getSavedPayments();
-    getEvents();
+    fetchEvents();
   }
 
-  listenToUserStream(String uid, Function(KiUser user) onUserChange) {
+  listenToUserStream(String uid, Function(KiUser) onUserChange) {
     log(uid);
     firestore.collection('users').doc(uid).snapshots().listen((event) {
       if (event.data() == null) return;
-      onUserChange(KiUser.fromMap(event.data()!, event.id));
+      user = KiUser.fromMap(event.data()!, event.id);
+      onUserChange(user!);
     });
+  }
+
+  bool isLiked(Event event) {
+    return user!.wishlistEvents.contains(event.id);
+  }
+
+  Future<String> toggleWishList(Event event) async {
+    try {
+      if (!isLiked(event)) {
+        user!.wishlistEvents.add(event.id);
+        await firestore.collection('users').doc(user!.id).update({
+          'wishlistEvents': user!.wishlistEvents,
+        });
+      } else {
+        user!.wishlistEvents.removeWhere((e) => e == event.id);
+        await firestore.collection('users').doc(user!.id).update({
+          'wishlistEvents': user!.wishlistEvents,
+        });
+      }
+      notifyListeners();
+      return 'success';
+    } catch (e) {
+      log(e.toString());
+      return 'Failed to add to wishlist';
+    }
   }
 
   Future<String> savePayment(
@@ -87,10 +116,11 @@ class DataProvider with ChangeNotifier {
     }
   }
 
-  Future<String> createUser(
-      {required String email,
-      required String name,
-      required String uid,}) async {
+  Future<String> createUser({
+    required String email,
+    required String name,
+    required String uid,
+  }) async {
     try {
       final userDoc = await firestore.collection('users').doc(uid).get();
       if (userDoc.exists) {
@@ -108,10 +138,18 @@ class DataProvider with ChangeNotifier {
     }
   }
 
-  getEvents() async {
+  List<Event> getLikedEvents() {
+    List<Event> wish = [];
+    for (var id in user!.wishlistEvents) {
+      wish.add(events![id]!);
+    }
+    return wish;
+  }
+
+  fetchEvents() async {
     assert(prefs != null);
     try {
-      events = [];
+      events = {};
 
       DateTime? lastFetched = prefs!.get('lastFetched') == null
           ? null
@@ -121,53 +159,49 @@ class DataProvider with ChangeNotifier {
         // ? Get events fromed shared preferences
         List<String> eventStrings = prefs!.getStringList('events') ?? [];
         for (var element in eventStrings) {
-          events!.add(Event.fromJson(element));
+          Event event = Event.fromJson(element);
+          events![event.id] = event;
         }
         log('Events fetched from shared preferences: ${events!.length}');
         // ? Fetch only events that have been added since the last fetch
-        firestore
+        await firestore
             .collection('events')
-            .where('dateCreated', isGreaterThan: lastFetched)
+            .where('dateEdited', isGreaterThan: lastFetched)
             .where('endDate', isGreaterThan: DateTime.now())
             .get()
             .then((value) {
           for (var element in value.docs) {
             final Event event = Event.fromMap(element.data(), element.id);
-
-            if (events!.where((e) => e.id == event.id).toList().isEmpty) {
-              // ? If new event
-              events!.add(event);
-            } else {
-              // ? If old event
-              events = events!.where((e) => e.id != event.id).toList();
-              events!.add(event);
-            }
-            // ? Save new events to shared preferences
-            eventStrings.add(event.toJson());
+            events![event.id] = event;
           }
-          notifyListeners();
+          // ? Save events to shared preferences
+          eventStrings = [];
+          for (var e in events!.values) {
+            eventStrings.add(e.toJson());
+          }
           prefs!.setStringList('events', eventStrings);
           prefs!.setString('lastFetched', DateTime.now().toString());
+          notifyListeners();
         });
       } else {
         // ? Fetch all events
-        firestore
+        await firestore
             .collection('events')
             .where('endDate', isGreaterThan: DateTime.now())
             .get()
             .then((value) {
           for (var element in value.docs) {
-            events!.add(Event.fromMap(element.data(), element.id));
+            Event event = Event.fromMap(element.data(), element.id);
+            events![event.id] = event;
           }
-          notifyListeners();
           // ? Save events to shared preferences
           List<String> eventStrings = [];
-          for (var element in events!) {
-            String event = element.toJson();
-            eventStrings.add(event);
+          for (var e in events!.values) {
+            eventStrings.add(e.toJson());
           }
           prefs!.setStringList('events', eventStrings);
           prefs!.setString('lastFetched', DateTime.now().toString());
+          notifyListeners();
         });
       }
     } catch (e) {

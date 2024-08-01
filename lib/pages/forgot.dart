@@ -37,11 +37,14 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
             'assets/icons/kichole.svg',
             height: 250,
           ),
-          const Text(
-            'Please enter your e-mail address associated with the account to get password reset link',
-            maxLines: 3,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
+          const Padding(
+            padding: EdgeInsets.all(8.0),
+            child: Text(
+              'Please enter your e-mail address associated with the account to get password reset link',
+              maxLines: 3,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           // Login form
           Form(

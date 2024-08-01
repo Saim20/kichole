@@ -15,36 +15,33 @@ import 'package:provider/single_child_widget.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // // * Initialize firebase
-  // await Firebase.initializeApp(
-  //   options: DefaultFirebaseOptions.currentPlatform,
-  // );
+  // * Initialize firebase
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
-  // initializeFirebaseMessaging();
+  initializeFirebaseMessaging();
 
-  // // For apple platforms, ensure the APNS token is available before making any FCM plugin API calls
-  // final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
-  // if (apnsToken != null) {
-  //   // APNS token is available, make FCM plugin API requests...
-  // }
+  // For apple platforms, ensure the APNS token is available before making any FCM plugin API calls
+  final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+  if (apnsToken != null) {
+    // APNS token is available, make FCM plugin API requests...
+  }
 
-  // DataProvider databaseServices = DataProvider();
-  // AuthProvider authProvider = AuthProvider(databaseServices: databaseServices);
-  // authProvider.registerAuthStateChangesListener();
+  DataProvider databaseServices = DataProvider();
+  AuthProvider authProvider = AuthProvider(databaseServices: databaseServices);
 
   AppRouter appRouter = AppRouter();
 
-  // runApp(
-  //   MainApp(
-  //     providers: [
-  //       ChangeNotifierProvider(create: (_) => authProvider),
-  //       ChangeNotifierProvider(create: (_) => databaseServices),
-  //     ],
-  //     appRouter: appRouter,
-  //   ),
-  // );
-
-  runApp(App(appRouter: appRouter));
+  runApp(
+    AppWithProviders(
+      providers: [
+        ChangeNotifierProvider(create: (_) => databaseServices),
+        ChangeNotifierProvider(create: (_) => authProvider),
+      ],
+      appRouter: appRouter,
+    ),
+  );
 }
 
 class AppWithProviders extends StatelessWidget {

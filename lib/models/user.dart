@@ -4,17 +4,17 @@ class KiUser {
   String role;
   String email;
   String? profilePicUrl;
-  List<String>? wishlistEvents;
-  List<String>? following;
+  List<String> wishlistEvents;
+  List<String> following;
 
   KiUser({
     required this.name,
     required this.role,
     required this.email,
     required this.id,
+    required this.wishlistEvents,
+    required this.following,
     this.profilePicUrl,
-    this.wishlistEvents,
-    this.following,
   });
 
   Map<String, dynamic> toMap() {
@@ -34,8 +34,8 @@ class KiUser {
       role: map['role'],
       email: map['email'],
       profilePicUrl: map['profilePicUrl'],
-      // wishlistEvents: List<String>.from(map['wishlistEvents']),
-      // following: List<String>.from(map['following']),
+      wishlistEvents: map['wishlistEvents']==null?[]:List<String>.from(map['wishlistEvents']),
+      following: map['following']==null?[]:List<String>.from(map['following']),
     );
   }
 }

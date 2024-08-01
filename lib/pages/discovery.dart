@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kichole/data/categories.dart';
 import 'package:kichole/helpers/responsiveness.dart';
 import 'package:kichole/pages/event_details.dart';
-import 'package:kichole/pages/wallet/event_acctions.dart';
+import 'package:kichole/widgets/event_actions.dart';
 import 'package:kichole/services/data_provider.dart';
 import 'package:kichole/widgets/user_avatar.dart';
 import 'package:pod_player/pod_player.dart';
@@ -24,7 +24,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
 
   @override
   void initState() {
-    context.read<DataProvider>().getEvents();
+    context.read<DataProvider>().fetchEvents();
     super.initState();
   }
 
@@ -49,10 +49,14 @@ class _DiscoveryViewState extends State<DiscoveryView>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    if (context.watch<DataProvider>().events == null ||
-        context.watch<DataProvider>().events!.isEmpty) {
+    if (context.watch<DataProvider>().events == null) {
       return const Center(
         child: CircularProgressIndicator(),
+      );
+    }
+    if (context.watch<DataProvider>().events!.isEmpty) {
+      return const Center(
+        child: Text('No events found'),
       );
     }
     return Scaffold(
@@ -108,7 +112,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                                 context.push(
                                   EventDetailsView.routeName,
                                   extra:
-                                      context.read<DataProvider>().events![0],
+                                      context.read<DataProvider>().events!.values.elementAt(0),
                                 );
                               },
                               child: Card(
@@ -117,7 +121,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                                   child: CachedNetworkImage(
                                     imageUrl: context
                                         .read<DataProvider>()
-                                        .events![0]
+                                        .events!.values.elementAt(0)
                                         .imageUrl,
                                     fit: BoxFit.cover,
                                   ),
@@ -136,7 +140,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                                 context.push(
                                   EventDetailsView.routeName,
                                   extra:
-                                      context.read<DataProvider>().events![1],
+                                      context.read<DataProvider>().events!.values.elementAt(1),
                                 );
                               },
                               child: Card(
@@ -145,7 +149,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                                   child: CachedNetworkImage(
                                     imageUrl: context
                                         .read<DataProvider>()
-                                        .events![1]
+                                        .events!.values.elementAt(1)
                                         .imageUrl,
                                     fit: BoxFit.cover,
                                   ),
@@ -194,7 +198,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                           onTap: () {
                             context.push(
                               EventDetailsView.routeName,
-                              extra: context.read<DataProvider>().events![2],
+                              extra: context.read<DataProvider>().events!.values.elementAt(2),
                             );
                           },
                           child: Card(
@@ -203,7 +207,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                               child: CachedNetworkImage(
                                 imageUrl: context
                                     .read<DataProvider>()
-                                    .events![2]
+                                    .events!.values.elementAt(2)
                                     .imageUrl,
                                 fit: BoxFit.cover,
                               ),
@@ -223,7 +227,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                           onTap: () {
                             context.push(
                               EventDetailsView.routeName,
-                              extra: context.read<DataProvider>().events![3],
+                              extra: context.read<DataProvider>().events!.values.elementAt(3),
                             );
                           },
                           child: Card(
@@ -232,7 +236,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                               child: CachedNetworkImage(
                                 imageUrl: context
                                     .read<DataProvider>()
-                                    .events![3]
+                                    .events!.values.elementAt(3)
                                     .imageUrl,
                                 fit: BoxFit.cover,
                               ),
@@ -255,7 +259,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                         onTap: () {
                           context.push(
                             EventDetailsView.routeName,
-                            extra: context.read<DataProvider>().events![3],
+                            extra: context.read<DataProvider>().events!.values.elementAt(3),
                           );
                         },
                         child: LayoutBuilder(builder: (context, constraints) {
@@ -265,7 +269,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                               child: CachedNetworkImage(
                                 imageUrl: context
                                     .read<DataProvider>()
-                                    .events![3]
+                                    .events!.values.elementAt(3)
                                     .imageUrl,
                                 fit: BoxFit.cover,
                                 width: constraints.maxWidth,
@@ -278,8 +282,8 @@ class _DiscoveryViewState extends State<DiscoveryView>
                       Positioned(
                         top: 20,
                         right: 20,
-                        child:
-                            actionsRow(context.read<DataProvider>().events![3]),
+                        child: actionsRow(
+                            context.read<DataProvider>().events!.values.elementAt(3), context),
                       ),
                     ],
                   ),
@@ -305,7 +309,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                         children: [
                           ...(context
                                   .read<DataProvider>()
-                                  .events!
+                                  .events!.values
                                   .where((event) => event.category == category)
                                   .toList())
                               .map(
@@ -343,7 +347,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                                   Positioned(
                                     top: 20,
                                     right: 20,
-                                    child: actionsRow(event),
+                                    child: actionsRow(event, context),
                                   ),
                                 ],
                               ),

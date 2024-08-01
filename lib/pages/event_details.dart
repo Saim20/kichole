@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kichole/helpers/date_time_helpers.dart';
 import 'package:kichole/helpers/responsiveness.dart';
 import 'package:kichole/models/event.dart';
-import 'package:kichole/pages/wallet/event_acctions.dart';
+import 'package:kichole/widgets/event_actions.dart';
 import 'package:kichole/widgets/ticket_buyer.dart';
 
 class EventDetailsView extends StatefulWidget {
@@ -54,7 +54,7 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                   actions: [
                     Padding(
                       padding: const EdgeInsets.all(8.0),
-                      child: actionsRow(widget.event),
+                      child: actionsRow(widget.event,context),
                     )
                   ],
                   leading: IconButton(

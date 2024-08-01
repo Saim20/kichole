@@ -21,7 +21,7 @@ class _WishlistTabViewState extends State<WishlistTabView> {
         const SizedBox(
           width: 10,
         ),
-        ...context.read<DataProvider>().events!.map((event) {
+        ...context.watch<DataProvider>().getLikedEvents().map((event) {
           return InkWell(
             onTap: () {
               context.push(

@@ -7,13 +7,16 @@ import 'package:kichole/models/user.dart';
 import 'package:kichole/services/data_provider.dart';
 
 class AuthProvider with ChangeNotifier {
-  DataProvider db = DataProvider();
+  late DataProvider db;
   FirebaseAuth auth = FirebaseAuth.instance;
 
   KiUser? user;
   bool loggedIn = false;
 
-  AuthProvider({required DataProvider databaseServices});
+  AuthProvider({required DataProvider databaseServices}) {
+    db = databaseServices;
+    registerAuthStateChangesListener();
+  }
 
   // Listen to auth state changes and update the user object
   registerAuthStateChangesListener() {

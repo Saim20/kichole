@@ -19,7 +19,7 @@ class AppRouter {
   AppRouter() {
     router = GoRouter(
       navigatorKey: _rootNavigator,
-      initialLocation: TestPageView.routeName,
+      // initialLocation: TestPageView.routeName,
       routes: [
         GoRoute(
           path: TestPageView.routeName,
@@ -49,6 +49,12 @@ class AppRouter {
                 child: EventDetailsView(
               event: state.extra as Event,
             ));
+          },
+        ),
+        GoRoute(
+          path: ForgotPasswordView.routeName,
+          pageBuilder: (context, state) {
+            return const NoTransitionPage(child: ForgotPasswordView());
           },
         ),
         GoRoute(
