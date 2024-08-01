@@ -47,8 +47,8 @@ void main() async {
   runApp(App(appRouter: appRouter));
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({
+class AppWithProviders extends StatelessWidget {
+  const AppWithProviders({
     super.key,
     required this.providers,
     required this.appRouter,

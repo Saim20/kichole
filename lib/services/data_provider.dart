@@ -90,7 +90,7 @@ class DataProvider with ChangeNotifier {
   Future<String> createUser(
       {required String email,
       required String name,
-      required String uid}) async {
+      required String uid,}) async {
     try {
       final userDoc = await firestore.collection('users').doc(uid).get();
       if (userDoc.exists) {
@@ -128,6 +128,7 @@ class DataProvider with ChangeNotifier {
         firestore
             .collection('events')
             .where('dateCreated', isGreaterThan: lastFetched)
+            .where('endDate', isGreaterThan: DateTime.now())
             .get()
             .then((value) {
           for (var element in value.docs) {
@@ -150,7 +151,11 @@ class DataProvider with ChangeNotifier {
         });
       } else {
         // ? Fetch all events
-        firestore.collection('events').get().then((value) {
+        firestore
+            .collection('events')
+            .where('endDate', isGreaterThan: DateTime.now())
+            .get()
+            .then((value) {
           for (var element in value.docs) {
             events!.add(Event.fromMap(element.data(), element.id));
           }
