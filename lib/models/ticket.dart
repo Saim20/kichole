@@ -1,51 +1,74 @@
 class Ticket {
-  String userId;
+  String uid;
   String eventId;
-  String code;
-  int price;
-  String type;
+  String ticketType;
   String imageUrl;
   String eventTitle;
+  int price;
   bool availed;
-  DateTime expiryDate;
+  DateTime validity;
+  String? name;
+  String? email;
+  String? phone;
+  String? code;
+  String? id;
+  String? paymentId;
+  String? trxId;
 
   Ticket({
-    required this.userId,
+    required this.uid,
     required this.eventId,
-    required this.code,
     required this.eventTitle,
-    required this.expiryDate,
+    required this.validity,
     required this.availed,
     required this.imageUrl,
     required this.price,
-    required this.type,
+    required this.ticketType,
+    this.code,
+    this.id,
+    this.name,
+    this.email,
+    this.phone,
+    this.paymentId,
+    this.trxId,
   });
+
+  bool get isIncomplete => name == null || email == null || phone == null;
+  bool get isBooked => code != null && id != null;
 
   Map<String, dynamic> toMap() {
     return {
-      'userId': userId,
-      'eventId': eventId,
+      'uid': uid,
       'code': code,
+      'eventId': eventId,
       'eventTitle': eventTitle,
-      'expiryDate': expiryDate,
+      'validity': validity,
       'availed': availed,
       'imageUrl': imageUrl,
-      'type': type,
+      'ticketType': ticketType,
       'price': price,
+      'id': id,
+      'name': name,
+      'email': email,
+      'phone': phone,
     };
   }
 
-  factory Ticket.fromMap(Map<String, dynamic> map) {
+  factory Ticket.fromMap(Map<String, dynamic> map, String? id) {
     return Ticket(
-      userId: map['userId'],
+      uid: map['uid'],
       eventId: map['eventId'],
-      code: map['code'],
+      code: map['code'] ?? '',
       eventTitle: map['eventTitle'],
-      expiryDate: map['expiryDate'].toDate(),
+      validity: map['validity'].toDate(),
       availed: map['availed'],
       imageUrl: map['imageUrl'],
-      type: map['type'],
+      ticketType: map['ticketType'],
       price: map['price'],
+      id: id ?? map['id'],
+      name: map['name'],
+      email: map['email'],
+      phone: map['phone'],
     );
   }
 }

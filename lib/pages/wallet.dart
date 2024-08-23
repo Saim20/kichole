@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kichole/pages/wallet/cart_tab.dart';
 import 'package:kichole/pages/wallet/tickets_tab.dart';
 import 'package:kichole/pages/wallet/wishlist_tab.dart';
 import 'package:kichole/widgets/user_avatar.dart';
@@ -18,7 +19,8 @@ class _WalletViewState extends State<WalletView>
 
   @override
   Widget build(BuildContext context) {
-    _tabController = TabController(length: 2, vsync: this);
+    super.build(context);
+    _tabController = TabController(length: 3, vsync: this);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -46,6 +48,9 @@ class _WalletViewState extends State<WalletView>
               isScrollable: true,
               tabs: const [
                 Tab(
+                  text: 'Cart',
+                ),
+                Tab(
                   text: 'Tickets',
                 ),
                 Tab(
@@ -57,6 +62,7 @@ class _WalletViewState extends State<WalletView>
               child: TabBarView(
                 controller: _tabController,
                 children: const [
+                  CartTabView(),
                   TicketsTabView(),
                   WishlistTabView(),
                 ],

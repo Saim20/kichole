@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:kichole/pages/discovery.dart';
+import 'package:kichole/pages/map.dart';
 import 'package:kichole/pages/wallet.dart';
 import 'package:simple_shadow/simple_shadow.dart';
 
@@ -24,6 +25,7 @@ class _HomeViewState extends State<HomeView> {
           DiscoveryView(),
           WalletView(),
           Placeholder(),
+          MapView(),
           Placeholder(),
         ],
       ),

@@ -23,3 +23,15 @@ String? passwordValidator(String? value) {
   }
   return value;
 }
+
+String? phoneValidator(String? value) {
+  if (value != null) {
+    if (value.isEmpty) {
+      return 'Phone is required';
+    } else if (value.length < 11) {
+      return 'Invalid phone number';
+    }
+    return null;
+  }
+  return value;
+}

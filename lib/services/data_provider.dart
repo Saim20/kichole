@@ -1,16 +1,23 @@
 import 'dart:developer';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bkash/flutter_bkash.dart';
 import 'package:kichole/models/event.dart';
+import 'package:kichole/models/friend.dart';
 import 'package:kichole/models/saved_payment.dart';
+import 'package:kichole/models/ticket.dart';
 import 'package:kichole/models/user.dart';
+import 'package:kichole/services/firebase_messaging.dart';
+import 'package:kichole/services/location_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DataProvider with ChangeNotifier {
   FirebaseFirestore firestore = FirebaseFirestore.instance;
   SharedPreferences? prefs;
+
+  LocationProvider locationProvider;
 
   KiUser? user;
 
@@ -34,10 +41,14 @@ class DataProvider with ChangeNotifier {
   DateTime? lastFetched;
 
   Map<String, Event>? events;
+  Map<String, Event>? swipedEvents;
 
-  List<SavedPayment> savedPayments = [];
+  final List<SavedPayment> savedPayments = [];
+  final List<Ticket> ticketCart = [];
+  final List<Ticket> tickets = [];
+  final List<Friend> friends = [];
 
-  DataProvider() {
+  DataProvider({required this.locationProvider}) {
     initialize();
   }
 
@@ -45,6 +56,7 @@ class DataProvider with ChangeNotifier {
     prefs = await SharedPreferences.getInstance();
     // prefs!.clear();
     getSavedPayments();
+    getSavedFriends();
     fetchEvents();
   }
 
@@ -53,8 +65,29 @@ class DataProvider with ChangeNotifier {
     firestore.collection('users').doc(uid).snapshots().listen((event) {
       if (event.data() == null) return;
       user = KiUser.fromMap(event.data()!, event.id);
+      friends.add(Friend(
+        name: user!.name,
+        email: user!.email,
+        phone: user!.phone ?? '',
+      ));
+      if (user!.fcmToken != fcmToken) {
+        firestore.collection('users').doc(user!.id).update({
+          'fcmToken': fcmToken,
+        });
+      }
+      listenToTickets();
       onUserChange(user!);
     });
+  }
+
+  void getSavedFriends() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    List<String> friends = prefs.getStringList('friends') ?? [];
+    this.friends.clear();
+    for (var element in friends) {
+      this.friends.add(Friend.fromJson(element));
+    }
+    notifyListeners();
   }
 
   bool isLiked(Event event) {
@@ -105,11 +138,10 @@ class DataProvider with ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       List<String> savedPayments = prefs.getStringList('savedPayments') ?? [];
-      List<SavedPayment> payments = [];
+      this.savedPayments.clear();
       for (var element in savedPayments) {
-        payments.add(SavedPayment.fromJson(element));
+        this.savedPayments.add(SavedPayment.fromJson(element));
       }
-      this.savedPayments = payments;
       return 'success';
     } catch (e) {
       rethrow;
@@ -146,6 +178,42 @@ class DataProvider with ChangeNotifier {
     return wish;
   }
 
+  List<Event> getNearbyEvents(double radius) {
+    List<Event> nearby = [];
+    for (var event in events!.values) {
+      double distance = event.distanceToPointInKm(
+              locationProvider.position!.latitude,
+              locationProvider.position!.longitude) *
+          1000;
+      if (distance <= radius) {
+        nearby.add(event);
+      }
+    }
+    return nearby;
+  }
+
+  listenToTickets() async {
+    firestore
+        .collection('tickets')
+        .where('uid', isEqualTo: user!.id)
+        .where('validity',
+            isGreaterThan: DateTime.now().subtract(const Duration(days: 5)))
+        .snapshots()
+        .listen((event) {
+      ticketCart.clear();
+      tickets.clear();
+      for (var element in event.docs) {
+        Ticket ticket = Ticket.fromMap(element.data(), element.id);
+        if (!element.data()['isPaidFor']) {
+          ticketCart.add(ticket);
+        } else {
+          tickets.add(ticket);
+        }
+      }
+      notifyListeners();
+    });
+  }
+
   fetchEvents() async {
     assert(prefs != null);
     try {
@@ -160,7 +228,9 @@ class DataProvider with ChangeNotifier {
         List<String> eventStrings = prefs!.getStringList('events') ?? [];
         for (var element in eventStrings) {
           Event event = Event.fromJson(element);
-          events![event.id] = event;
+          if (event.endDate!.isAfter(DateTime.now())) {
+            events![event.id] = event;
+          }
         }
         log('Events fetched from shared preferences: ${events!.length}');
         // ? Fetch only events that have been added since the last fetch
@@ -174,6 +244,8 @@ class DataProvider with ChangeNotifier {
             final Event event = Event.fromMap(element.data(), element.id);
             events![event.id] = event;
           }
+          // ? Clean events ended more than 5 days ago
+
           // ? Save events to shared preferences
           eventStrings = [];
           for (var e in events!.values) {
@@ -208,5 +280,131 @@ class DataProvider with ChangeNotifier {
       log(e.toString());
       return 'Failed to get events';
     }
+  }
+
+  getSwipedEventsFromLocalStorage() {
+    List<String> eventStrings = prefs!.getStringList('swipedEvents') ?? [];
+    swipedEvents = {};
+    for (var element in eventStrings) {
+      Event event = Event.fromJson(element);
+      swipedEvents![event.id] = event;
+    }
+    notifyListeners();
+  }
+
+  swipeEvent(Event event) {
+    swipedEvents![event.id] = event;
+    List<String> eventStrings = [];
+    for (var e in swipedEvents!.values) {
+      eventStrings.add(e.toJson());
+    }
+    prefs!.setStringList('swipedEvents', eventStrings);
+    notifyListeners();
+  }
+
+  Future<Map<String, dynamic>> addTicketToCart(Ticket ticket) async {
+    String uid = user!.id;
+
+    Timestamp validity = Timestamp.fromDate(ticket.validity);
+
+    try {
+      final result =
+          await FirebaseFunctions.instance.httpsCallable('holdTicket').call({
+        'uid': uid,
+        'eventId': ticket.eventId,
+        'eventTitle': ticket.eventTitle,
+        'milliseconds': validity.millisecondsSinceEpoch,
+        'ticketType': ticket.ticketType,
+        'price': ticket.price,
+        'imageUrl': ticket.imageUrl,
+        'name': ticket.name,
+        'email': ticket.email,
+        'phone': ticket.phone,
+      });
+      log(result.data.toString());
+      return result.data;
+    } on Exception catch (e) {
+      log(e.toString());
+      return {'status': 'failed', 'message': 'Failed to hold ticket'};
+    }
+  }
+
+  Future<Map<String, dynamic>> payForTickets(
+    int amount,
+    List<Ticket> tickets,
+    dynamic response,
+  ) async {
+    String uid = user!.id;
+    List<String> ticketIds = [];
+    final trxId = response.trxId;
+    final paymentId = response.paymentId;
+    for (var ticket in tickets) {
+      ticketIds.add(ticket.id!);
+    }
+    try {
+      final result =
+          await FirebaseFunctions.instance.httpsCallable('payForTickets').call({
+        'uid': uid,
+        'ticketIds': ticketIds,
+        'trxId': trxId,
+        'paymentId': paymentId,
+        'amount': amount,
+        'phone': response.customerMsisdn,
+      });
+      log(result.data.toString());
+      if (result.data['status'] == 'success') {
+        for (var ticket in tickets) {
+          int index =
+              ticketCart.indexWhere((element) => element.id == ticket.id);
+          ticketCart[index].trxId = trxId;
+          ticketCart[index].paymentId = paymentId;
+        }
+      }
+      return result.data;
+    } on Exception catch (e) {
+      log(e.toString());
+      return {'status': 'failed', 'message': 'Failed to pay for tickets'};
+    }
+  }
+
+  int getCartTotal() {
+    int total = 0;
+    for (var ticket in ticketCart) {
+      total += ticket.price;
+    }
+    return total;
+  }
+
+  Future<String> removeTicketFromCart(Ticket ticket) async {
+    // * Call cloud function to remove ticket from cart
+    try {
+      final result = await FirebaseFunctions.instance
+          .httpsCallable('removeHeldTicket')
+          .call({
+        'ticketId': ticket.id,
+        'uid': user!.id,
+      });
+      log(result.data.toString());
+      if (result.data['status'] == 'success') {
+        ticketCart.removeWhere((element) => element.id == ticket.id);
+        notifyListeners();
+        return result.data['status'];
+      } else {
+        return result.data['message'];
+      }
+    } on Exception catch (e) {
+      log(e.toString());
+      notifyListeners();
+      return 'Failed to remove ticket from cart';
+    }
+  }
+
+  void addFriend(Friend friend) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    List<String> friends = prefs.getStringList('friends') ?? [];
+    friends.add(friend.toJson());
+    prefs.setStringList('friends', friends);
+    this.friends.add(friend);
+    notifyListeners();
   }
 }

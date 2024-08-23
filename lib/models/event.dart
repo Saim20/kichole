@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:kichole/helpers/location.dart';
+
 class Event {
   String title;
   String category;
@@ -15,8 +17,8 @@ class Event {
   String? hostId;
   String? dressCode;
   List<String> otherTiles;
-  DateTime? start;
-  DateTime? end;
+  DateTime? startDate;
+  DateTime? endDate;
 
   Event({
     required this.title,
@@ -29,8 +31,8 @@ class Event {
     this.hostId,
     this.refundPolicy,
     this.address,
-    this.start,
-    this.end,
+    this.startDate,
+    this.endDate,
     this.dressCode,
     this.otherTiles = const [],
     this.likes,
@@ -66,8 +68,8 @@ class Event {
       'longitude': longitude,
       'description': description,
       'hostId': hostId,
-      'startDate': start.toString(),
-      'endDate': end.toString(),
+      'startDate': startDate.toString(),
+      'endDate': endDate.toString(),
       'imageURL': imageUrl,
       'refundPolicy': refundPolicy,
       'address': address,
@@ -97,8 +99,8 @@ class Event {
       hostId: map['hostId'],
       refundPolicy: map['refundPolicy'],
       address: map['address'],
-      start: map['startDate'].toDate(),
-      end: map['endDate'].toDate(),
+      startDate: map['startDate'].toDate(),
+      endDate: map['endDate'].toDate(),
       dressCode: map['dressCode'],
       otherTiles:
           map['otherTiles'] == null ? [] : List<String>.from(map['otherTiles']),
@@ -126,13 +128,20 @@ class Event {
       hostId: map['hostId'],
       refundPolicy: map['refundPolicy'],
       address: map['address'],
-      start: DateTime.parse(map['startDate']),
-      end: DateTime.parse(map['endDate']),
+      startDate: DateTime.parse(map['startDate']),
+      endDate: DateTime.parse(map['endDate']),
       dressCode: map['dressCode'],
       otherTiles:
           map['otherTiles'] == null ? [] : List<String>.from(map['otherTiles']),
       likes: map['likes'],
       ticketData: ticketData,
     );
+  }
+
+  double distanceToPointInKm(double lat, double long) {
+    // assert(latitude != null);
+    // assert(longitude != null);
+    if (latitude == null || longitude == null) return double.infinity;
+    return distanceBetweenInKm(latitude!, longitude!, lat, long);
   }
 }

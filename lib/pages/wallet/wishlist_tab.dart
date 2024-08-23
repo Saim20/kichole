@@ -66,7 +66,7 @@ class _WishlistTabViewState extends State<WishlistTabView> {
                               ),
                             ),
                             Text(
-                              '${dateTimeToDDMMMMYYYY(event.start!)} - ${dateTimeToDDMMMMYYYY(event.end!)}',
+                              '${dateTimeToDDMMMMYYYY(event.startDate!)} - ${dateTimeToDDMMMMYYYY(event.endDate!)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(

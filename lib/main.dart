@@ -1,16 +1,22 @@
-import 'dart:developer';
-
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:kichole/app.dart';
 import 'package:kichole/data/firebase_options.dart';
+import 'package:kichole/services/background_service.dart';
 import 'package:kichole/services/firebase_messaging.dart';
+import 'package:kichole/services/location_provider.dart';
 import 'package:kichole/services/router.dart';
 import 'package:kichole/services/auth_provider.dart';
 import 'package:kichole/services/data_provider.dart';
-import 'package:kichole/data/theme.dart';
 import 'package:provider/provider.dart';
-import 'package:provider/single_child_widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:workmanager/workmanager.dart';
+
+checkIn() async {
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  prefs.setString('lastCheckIn', DateTime.now().toString());
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,57 +34,37 @@ void main() async {
     // APNS token is available, make FCM plugin API requests...
   }
 
-  DataProvider databaseServices = DataProvider();
-  AuthProvider authProvider = AuthProvider(databaseServices: databaseServices);
+  LocationProvider locationProvider = LocationProvider();
+  DataProvider dataProvider = DataProvider(locationProvider: locationProvider);
+  AuthProvider authProvider = AuthProvider(db: dataProvider);
 
   AppRouter appRouter = AppRouter();
+
+  // * Background notification
+  checkIn();
+  Workmanager().initialize(
+    // The top level function, aka callbackDispatcher
+    callbackDispatcher,
+
+    // If enabled it will post a notification whenever
+    // the task is running. Handy for debugging tasks
+    isInDebugMode: false,
+  );
+  // Periodic task registration
+  Workmanager().registerPeriodicTask(
+    "checkActivity",
+    "checkActivity",
+    frequency: const Duration(days: 1),
+  );
 
   runApp(
     AppWithProviders(
       providers: [
-        ChangeNotifierProvider(create: (_) => databaseServices),
+        ChangeNotifierProvider(create: (_) => dataProvider),
         ChangeNotifierProvider(create: (_) => authProvider),
+        ChangeNotifierProvider(create: (_) => locationProvider),
       ],
       appRouter: appRouter,
     ),
   );
-}
-
-class AppWithProviders extends StatelessWidget {
-  const AppWithProviders({
-    super.key,
-    required this.providers,
-    required this.appRouter,
-  });
-
-  final List<SingleChildWidget> providers;
-  final AppRouter appRouter;
-
-  @override
-  Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: providers,
-      child: App(appRouter: appRouter),
-    );
-  }
-}
-
-class App extends StatelessWidget {
-  const App({
-    super.key,
-    required this.appRouter,
-  });
-
-  final AppRouter appRouter;
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp.router(
-      routerConfig: appRouter.router,
-      themeMode: ThemeMode.dark,
-      theme: lightTheme,
-      debugShowCheckedModeBanner: false,
-      darkTheme: darkTheme,
-    );
-  }
 }

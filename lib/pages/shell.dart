@@ -30,35 +30,35 @@ class _ShellPageViewState extends State<ShellPageView> {
   }
 }
 
-class BottomAppBarButton extends StatefulWidget {
-  const BottomAppBarButton({
-    super.key,
-    required this.index,
-    required this.selected,
-    required this.icon,
-    required this.onPressed,
-  });
+// class BottomAppBarButton extends StatefulWidget {
+//   const BottomAppBarButton({
+//     super.key,
+//     required this.index,
+//     required this.selected,
+//     required this.icon,
+//     required this.onPressed,
+//   });
 
-  final int index;
-  final int selected;
-  final Widget icon;
-  final Function(int index) onPressed;
+//   final int index;
+//   final int selected;
+//   final Widget icon;
+//   final Function(int index) onPressed;
 
-  @override
-  State<BottomAppBarButton> createState() => _BottomAppBarButtonState();
-}
+//   @override
+//   State<BottomAppBarButton> createState() => _BottomAppBarButtonState();
+// }
 
-class _BottomAppBarButtonState extends State<BottomAppBarButton> {
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      icon: widget.icon,
-      onPressed: () {
-        widget.onPressed(widget.index);
-      },
-      color: widget.index == widget.selected
-          ? Theme.of(context).colorScheme.onSurface
-          : Theme.of(context).iconTheme.color,
-    );
-  }
-}
+// class _BottomAppBarButtonState extends State<BottomAppBarButton> {
+//   @override
+//   Widget build(BuildContext context) {
+//     return IconButton(
+//       icon: widget.icon,
+//       onPressed: () {
+//         widget.onPressed(widget.index);
+//       },
+//       color: widget.index == widget.selected
+//           ? Theme.of(context).colorScheme.onSurface
+//           : Theme.of(context).iconTheme.color,
+//     );
+//   }
+// }

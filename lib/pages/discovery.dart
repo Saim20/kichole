@@ -6,6 +6,7 @@ import 'package:kichole/helpers/responsiveness.dart';
 import 'package:kichole/pages/event_details.dart';
 import 'package:kichole/widgets/event_actions.dart';
 import 'package:kichole/services/data_provider.dart';
+import 'package:kichole/widgets/event_card.dart';
 import 'package:kichole/widgets/user_avatar.dart';
 import 'package:pod_player/pod_player.dart';
 import 'package:provider/provider.dart';
@@ -40,9 +41,9 @@ class _DiscoveryViewState extends State<DiscoveryView>
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
     ),
     podPlayerConfig: const PodPlayerConfig(
-      autoPlay: true,
+      // autoPlay: true,
       videoQualityPriority: [720, 360],
-      isLooping: true,
+      // isLooping: true,
     ),
   );
 
@@ -64,38 +65,64 @@ class _DiscoveryViewState extends State<DiscoveryView>
         child: SingleChildScrollView(
           child: Column(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: TextField(
-                        decoration: InputDecoration(
-                          fillColor: const Color(0xFFD9D9D9),
-                          filled: true,
-                          hintStyle: TextStyle(color: Colors.grey[600]),
-                          contentPadding: EdgeInsets.zero,
-                          suffixIconColor: Colors.grey[800],
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide.none,
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: SearchAnchor(
+                  builder: (BuildContext context, SearchController controller) {
+                    return SearchBar(
+                      controller: controller,
+                      hintText: 'Search',
+                      padding: const WidgetStatePropertyAll<EdgeInsets>(
+                          EdgeInsets.symmetric(horizontal: 16.0)),
+                      onTap: () {
+                        controller.openView();
+                      },
+                      onChanged: (_) {
+                        controller.openView();
+                      },
+                      leading: const Icon(Icons.menu),
+                      trailing: const [
+                        Icon(Icons.search),
+                        SizedBox(width: 8),
+                        UserAvatar(),
+                      ],
+                    );
+                  },
+                  suggestionsBuilder:
+                      (BuildContext context, SearchController controller) {
+                    return context
+                        .read<DataProvider>()
+                        .events!
+                        .values
+                        .where((event) =>
+                            event.title
+                                .toLowerCase()
+                                .contains(controller.text.toLowerCase()) ||
+                            event.category
+                                .toLowerCase()
+                                .contains(controller.text.toLowerCase()))
+                        .map(
+                          (event) => ListTile(
+                            leading: CachedNetworkImage(
+                              imageUrl: event.imageUrl,
+                              width: 50,
+                              height: 50,
+                              fit: BoxFit.cover,
+                            ),
+                            title: Text(event.title),
+                            subtitle: Text(event.category),
+                            onTap: () {
+                              controller.closeView(event.title);
+                              context.push(
+                                EventDetailsView.routeName,
+                                extra: event,
+                              );
+                            },
                           ),
-                          labelStyle: TextStyle(
-                            color: Colors.grey[800],
-                            backgroundColor: const Color(0xFFD9D9D9),
-                          ),
-                          hintText: 'Search',
-                          prefixIcon: const Icon(Icons.search),
-                        ),
-                        style: const TextStyle(
-                          fontSize: 18,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const UserAvatar(),
-                ],
+                        )
+                        .toList();
+                  },
+                ),
               ),
               Row(
                 children: [
@@ -111,8 +138,11 @@ class _DiscoveryViewState extends State<DiscoveryView>
                               onTap: () {
                                 context.push(
                                   EventDetailsView.routeName,
-                                  extra:
-                                      context.read<DataProvider>().events!.values.elementAt(0),
+                                  extra: context
+                                      .read<DataProvider>()
+                                      .events!
+                                      .values
+                                      .elementAt(0),
                                 );
                               },
                               child: Card(
@@ -121,7 +151,9 @@ class _DiscoveryViewState extends State<DiscoveryView>
                                   child: CachedNetworkImage(
                                     imageUrl: context
                                         .read<DataProvider>()
-                                        .events!.values.elementAt(0)
+                                        .events!
+                                        .values
+                                        .elementAt(0)
                                         .imageUrl,
                                     fit: BoxFit.cover,
                                   ),
@@ -139,8 +171,11 @@ class _DiscoveryViewState extends State<DiscoveryView>
                               onTap: () {
                                 context.push(
                                   EventDetailsView.routeName,
-                                  extra:
-                                      context.read<DataProvider>().events!.values.elementAt(1),
+                                  extra: context
+                                      .read<DataProvider>()
+                                      .events!
+                                      .values
+                                      .elementAt(1),
                                 );
                               },
                               child: Card(
@@ -149,7 +184,9 @@ class _DiscoveryViewState extends State<DiscoveryView>
                                   child: CachedNetworkImage(
                                     imageUrl: context
                                         .read<DataProvider>()
-                                        .events!.values.elementAt(1)
+                                        .events!
+                                        .values
+                                        .elementAt(1)
                                         .imageUrl,
                                     fit: BoxFit.cover,
                                   ),
@@ -198,7 +235,11 @@ class _DiscoveryViewState extends State<DiscoveryView>
                           onTap: () {
                             context.push(
                               EventDetailsView.routeName,
-                              extra: context.read<DataProvider>().events!.values.elementAt(2),
+                              extra: context
+                                  .read<DataProvider>()
+                                  .events!
+                                  .values
+                                  .elementAt(2),
                             );
                           },
                           child: Card(
@@ -207,7 +248,9 @@ class _DiscoveryViewState extends State<DiscoveryView>
                               child: CachedNetworkImage(
                                 imageUrl: context
                                     .read<DataProvider>()
-                                    .events!.values.elementAt(2)
+                                    .events!
+                                    .values
+                                    .elementAt(2)
                                     .imageUrl,
                                 fit: BoxFit.cover,
                               ),
@@ -227,7 +270,11 @@ class _DiscoveryViewState extends State<DiscoveryView>
                           onTap: () {
                             context.push(
                               EventDetailsView.routeName,
-                              extra: context.read<DataProvider>().events!.values.elementAt(3),
+                              extra: context
+                                  .read<DataProvider>()
+                                  .events!
+                                  .values
+                                  .elementAt(3),
                             );
                           },
                           child: Card(
@@ -236,7 +283,9 @@ class _DiscoveryViewState extends State<DiscoveryView>
                               child: CachedNetworkImage(
                                 imageUrl: context
                                     .read<DataProvider>()
-                                    .events!.values.elementAt(3)
+                                    .events!
+                                    .values
+                                    .elementAt(3)
                                     .imageUrl,
                                 fit: BoxFit.cover,
                               ),
@@ -259,7 +308,11 @@ class _DiscoveryViewState extends State<DiscoveryView>
                         onTap: () {
                           context.push(
                             EventDetailsView.routeName,
-                            extra: context.read<DataProvider>().events!.values.elementAt(3),
+                            extra: context
+                                .read<DataProvider>()
+                                .events!
+                                .values
+                                .elementAt(3),
                           );
                         },
                         child: LayoutBuilder(builder: (context, constraints) {
@@ -269,7 +322,9 @@ class _DiscoveryViewState extends State<DiscoveryView>
                               child: CachedNetworkImage(
                                 imageUrl: context
                                     .read<DataProvider>()
-                                    .events!.values.elementAt(3)
+                                    .events!
+                                    .values
+                                    .elementAt(3)
                                     .imageUrl,
                                 fit: BoxFit.cover,
                                 width: constraints.maxWidth,
@@ -283,7 +338,12 @@ class _DiscoveryViewState extends State<DiscoveryView>
                         top: 20,
                         right: 20,
                         child: actionsRow(
-                            context.read<DataProvider>().events!.values.elementAt(3), context),
+                            context
+                                .read<DataProvider>()
+                                .events!
+                                .values
+                                .elementAt(3),
+                            context),
                       ),
                     ],
                   ),
@@ -309,48 +369,13 @@ class _DiscoveryViewState extends State<DiscoveryView>
                         children: [
                           ...(context
                                   .read<DataProvider>()
-                                  .events!.values
+                                  .events!
+                                  .values
                                   .where((event) => event.category == category)
                                   .toList())
                               .map(
-                            (event) => Padding(
-                              padding: const EdgeInsets.fromLTRB(10, 00, 0, 10),
-                              child: Stack(
-                                children: [
-                                  InkWell(
-                                    onTap: () {
-                                      context.push(
-                                        EventDetailsView.routeName,
-                                        extra: event,
-                                      );
-                                    },
-                                    child: SizedBox(
-                                      width: 300,
-                                      child: LayoutBuilder(
-                                        builder: (context, constraints) {
-                                          return Card(
-                                            child: ClipRRect(
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              child: CachedNetworkImage(
-                                                imageUrl: event.imageUrl,
-                                                fit: BoxFit.cover,
-                                                width: constraints.maxWidth,
-                                                height: constraints.maxHeight,
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: 20,
-                                    right: 20,
-                                    child: actionsRow(event, context),
-                                  ),
-                                ],
-                              ),
+                            (event) => EventCard(
+                              event: event,
                             ),
                           ),
                         ],

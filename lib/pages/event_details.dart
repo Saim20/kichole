@@ -54,7 +54,7 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                   actions: [
                     Padding(
                       padding: const EdgeInsets.all(8.0),
-                      child: actionsRow(widget.event,context),
+                      child: actionsRow(widget.event, context),
                     )
                   ],
                   leading: IconButton(
@@ -182,16 +182,19 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                                 child: ListTile(
                                   leading: const Icon(Icons.calendar_today),
                                   title: Text(
-                                    widget.event.end == widget.event.start
+                                    widget.event.endDate ==
+                                            widget.event.startDate
                                         ? dateTimeToDDMMMMYYYY(
-                                            widget.event.start!)
-                                        : '${dateTimeToDDMMMMYYYY(widget.event.start!)} - ${dateTimeToDDMMMMYYYY(widget.event.end!)}',
+                                            widget.event.startDate!)
+                                        : '${dateTimeToDDMMMMYYYY(widget.event.startDate!)} - ${dateTimeToDDMMMMYYYY(widget.event.endDate!)}',
                                   ),
                                   subtitle: Text(
-                                    widget.event.end == widget.event.start
-                                        ? dateTimeToHHMM(widget.event.start!,
+                                    widget.event.endDate ==
+                                            widget.event.startDate
+                                        ? dateTimeToHHMM(
+                                            widget.event.startDate!,
                                             showAmPm: true)
-                                        : '${dateTimeToHHMM(widget.event.start!, showAmPm: true)} to ${dateTimeToHHMM(widget.event.end!, showAmPm: true)}',
+                                        : '${dateTimeToHHMM(widget.event.startDate!, showAmPm: true)} to ${dateTimeToHHMM(widget.event.endDate!, showAmPm: true)}',
                                   ),
                                 ),
                               ),

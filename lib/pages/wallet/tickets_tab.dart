@@ -1,10 +1,7 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:kichole/models/ticket.dart';
-import 'package:kichole/data/samples.dart';
-import 'package:kichole/pages/ticket_details.dart';
+import 'package:kichole/services/data_provider.dart';
 import 'package:kichole/widgets/ticket_card.dart';
+import 'package:provider/provider.dart';
 
 class TicketsTabView extends StatefulWidget {
   const TicketsTabView({super.key});
@@ -36,7 +33,11 @@ class _TicketsTabViewState extends State<TicketsTabView> {
               const SizedBox(
                 width: 10,
               ),
-              ...sampleTickets.where((ticket) => !ticket.availed).map((ticket) {
+              ...context
+                  .watch<DataProvider>()
+                  .tickets
+                  .where((ticket) => !ticket.availed)
+                  .map((ticket) {
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(10, 10, 0, 10),
                   child: TicketCard(
@@ -65,7 +66,11 @@ class _TicketsTabViewState extends State<TicketsTabView> {
               const SizedBox(
                 width: 10,
               ),
-              ...sampleTickets.where((ticket) => ticket.availed).map((ticket) {
+              ...context
+                  .watch<DataProvider>()
+                  .tickets
+                  .where((ticket) => ticket.availed)
+                  .map((ticket) {
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(10, 10, 0, 10),
                   child: TicketCard(
@@ -80,4 +85,3 @@ class _TicketsTabViewState extends State<TicketsTabView> {
     );
   }
 }
-

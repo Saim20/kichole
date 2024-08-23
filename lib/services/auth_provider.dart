@@ -13,9 +13,9 @@ class AuthProvider with ChangeNotifier {
   KiUser? user;
   bool loggedIn = false;
 
-  AuthProvider({required DataProvider databaseServices}) {
-    db = databaseServices;
+  AuthProvider({required this.db}) {
     registerAuthStateChangesListener();
+    // logout();
   }
 
   // Listen to auth state changes and update the user object
@@ -95,5 +95,10 @@ class AuthProvider with ChangeNotifier {
       log(e.toString());
       return 'Failed to send link';
     }
+  }
+
+  logout() async {
+    await auth.signOut();
+    await GoogleSignIn().signOut();
   }
 }

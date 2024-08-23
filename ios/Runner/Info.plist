@@ -50,5 +50,7 @@
   		<key>NSAllowsArbitraryLoads</key>
   		<true/>
 	</dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app needs access to location to let users discover events based on their current location and nearby events.</string>
 </dict>
 </plist>

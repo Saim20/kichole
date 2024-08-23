@@ -6,12 +6,12 @@ import 'package:kichole/pages/event_details.dart';
 import 'package:kichole/pages/forgot.dart';
 import 'package:kichole/pages/shell.dart';
 import 'package:kichole/pages/sign_up.dart';
-import 'package:kichole/pages/test.dart';
+import 'package:kichole/pages/ticket_completion.dart';
 import 'package:kichole/pages/ticket_details.dart';
 
 final GlobalKey<NavigatorState> _rootNavigator = GlobalKey(debugLabel: 'root');
-final GlobalKey<NavigatorState> _shellNavigator =
-    GlobalKey(debugLabel: 'shell');
+// final GlobalKey<NavigatorState> _shellNavigator =
+//     GlobalKey(debugLabel: 'shell');
 
 class AppRouter {
   late GoRouter router;
@@ -21,12 +21,6 @@ class AppRouter {
       navigatorKey: _rootNavigator,
       // initialLocation: TestPageView.routeName,
       routes: [
-        GoRoute(
-          path: TestPageView.routeName,
-          pageBuilder: (context, state) {
-            return const NoTransitionPage(child: TestPageView());
-          },
-        ),
         GoRoute(
           path: TicketDetailsView.routeName,
           pageBuilder: (context, state) {
@@ -67,6 +61,19 @@ class AppRouter {
           path: ForgotPasswordView.routeName,
           pageBuilder: (context, state) {
             return const NoTransitionPage(child: ForgotPasswordView());
+          },
+        ),
+        GoRoute(
+          path: TicketBookingView.routeName,
+          pageBuilder: (context, state) {
+            Map<String, dynamic> data = state.extra as Map<String, dynamic>;
+            return NoTransitionPage(
+                child: TicketBookingView(
+              event: data['event'] as Event,
+              ticketsToBuy: data['ticketsToBuy'] as int,
+              ticketType: data['ticketType'] as String,
+              ticketPrice: data['ticketPrice'] as int,
+            ));
           },
         ),
       ],

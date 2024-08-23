@@ -35,17 +35,17 @@ class _TicketDetailsViewState extends State<TicketDetailsView> {
               children: [
                 SvgPicture.asset(
                   'assets/images/ticket_token.svg',
-                  width: 400,
-                  height: 580,
+                  width: 367,
+                  height: 512,
                 ),
                 SizedBox(
-                  width: 400,
-                  height: 580,
+                  width: 367,
+                  height: 512,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(40, 40, 40, 0),
+                        padding: const EdgeInsets.fromLTRB(40, 30, 40, 0),
                         child: Column(
                           children: [
                             Row(
@@ -74,7 +74,7 @@ class _TicketDetailsViewState extends State<TicketDetailsView> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                Text(widget.ticket.type),
+                                Text(widget.ticket.ticketType),
                               ],
                             ),
                             const SizedBox(
@@ -91,7 +91,7 @@ class _TicketDetailsViewState extends State<TicketDetailsView> {
                                   ),
                                 ),
                                 Text(dateTimeToFormattedString(
-                                    widget.ticket.expiryDate)),
+                                    widget.ticket.validity)),
                               ],
                             ),
                             const SizedBox(
@@ -107,18 +107,18 @@ class _TicketDetailsViewState extends State<TicketDetailsView> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                Text(dateTimeToHHMM(widget.ticket.expiryDate)),
+                                Text(dateTimeToHHMM(widget.ticket.validity)),
                               ],
                             ),
                           ],
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(60, 0, 60, 60),
+                        padding: const EdgeInsets.fromLTRB(60, 0, 60, 40),
                         child: SizedBox(
                           width: 220,
                           child: QrImageView(
-                            data: widget.ticket.code,
+                            data: widget.ticket.code!,
                             dataModuleStyle: const QrDataModuleStyle(
                               color: Colors.white,
                               dataModuleShape: QrDataModuleShape.square,
