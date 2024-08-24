@@ -42,6 +42,7 @@ class DataProvider with ChangeNotifier {
 
   Map<String, Event>? events;
   Map<String, Event>? swipedEvents;
+  Map<String, Event>? eventsToSwipe;
 
   final List<SavedPayment> savedPayments = [];
   final List<Ticket> ticketCart = [];
@@ -192,30 +193,9 @@ class DataProvider with ChangeNotifier {
     return nearby;
   }
 
-  listenToTickets() async {
-    firestore
-        .collection('tickets')
-        .where('uid', isEqualTo: user!.id)
-        .where('validity',
-            isGreaterThan: DateTime.now().subtract(const Duration(days: 5)))
-        .snapshots()
-        .listen((event) {
-      ticketCart.clear();
-      tickets.clear();
-      for (var element in event.docs) {
-        Ticket ticket = Ticket.fromMap(element.data(), element.id);
-        if (!element.data()['isPaidFor']) {
-          ticketCart.add(ticket);
-        } else {
-          tickets.add(ticket);
-        }
-      }
-      notifyListeners();
-    });
-  }
-
   fetchEvents() async {
     assert(prefs != null);
+    // prefs!.clear();
     try {
       events = {};
 
@@ -228,7 +208,7 @@ class DataProvider with ChangeNotifier {
         List<String> eventStrings = prefs!.getStringList('events') ?? [];
         for (var element in eventStrings) {
           Event event = Event.fromJson(element);
-          if (event.endDate!.isAfter(DateTime.now())) {
+          if (event.endDate.isAfter(DateTime.now())) {
             events![event.id] = event;
           }
         }
@@ -276,24 +256,43 @@ class DataProvider with ChangeNotifier {
           notifyListeners();
         });
       }
+      getSwipedEventsFromLocalStorage();
     } catch (e) {
       log(e.toString());
       return 'Failed to get events';
     }
   }
 
+  // ? Swiping
+  // ? Swiping
+  // ? Swiping
+  // ? Swiping
+  // ? Swiping
+  // ? Swiping
+  // ? Swiping
+  // ? Swiping
+  // ? Swiping
+
   getSwipedEventsFromLocalStorage() {
+    // prefs!.setStringList('swipedEvents', []);
     List<String> eventStrings = prefs!.getStringList('swipedEvents') ?? [];
     swipedEvents = {};
     for (var element in eventStrings) {
       Event event = Event.fromJson(element);
       swipedEvents![event.id] = event;
     }
+    eventsToSwipe = {};
+    for (var event in events!.values) {
+      if (!swipedEvents!.containsKey(event.id)) {
+        eventsToSwipe![event.id] = event;
+      }
+    }
     notifyListeners();
   }
 
   swipeEvent(Event event) {
     swipedEvents![event.id] = event;
+    eventsToSwipe!.remove(event.id);
     List<String> eventStrings = [];
     for (var e in swipedEvents!.values) {
       eventStrings.add(e.toJson());
@@ -302,18 +301,47 @@ class DataProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // ? Ticketing
+  // ? Ticketing
+  // ? Ticketing
+  // ? Ticketing
+  // ? Ticketing
+  // ? Ticketing
+  // ? Ticketing
+  // ? Ticketing
+  // ? Ticketing
+
+    listenToTickets() async {
+    firestore
+        .collection('tickets')
+        .where('uid', isEqualTo: user!.id)
+        .where('validity',
+            isGreaterThan: DateTime.now().subtract(const Duration(days: 5)))
+        .snapshots()
+        .listen((event) {
+      ticketCart.clear();
+      tickets.clear();
+      for (var element in event.docs) {
+        Ticket ticket = Ticket.fromMap(element.data(), element.id);
+        if (!element.data()['isPaidFor']) {
+          ticketCart.add(ticket);
+        } else {
+          tickets.add(ticket);
+        }
+      }
+      notifyListeners();
+    });
+  }
+
+
   Future<Map<String, dynamic>> addTicketToCart(Ticket ticket) async {
-    String uid = user!.id;
-
-    Timestamp validity = Timestamp.fromDate(ticket.validity);
-
     try {
       final result =
           await FirebaseFunctions.instance.httpsCallable('holdTicket').call({
-        'uid': uid,
+        'uid': user!.id,
         'eventId': ticket.eventId,
         'eventTitle': ticket.eventTitle,
-        'milliseconds': validity.millisecondsSinceEpoch,
+        'milliseconds': Timestamp.fromDate(ticket.validity).millisecondsSinceEpoch,
         'ticketType': ticket.ticketType,
         'price': ticket.price,
         'imageUrl': ticket.imageUrl,

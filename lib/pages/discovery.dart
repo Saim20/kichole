@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kichole/data/categories.dart';
 import 'package:kichole/helpers/responsiveness.dart';
@@ -61,12 +62,21 @@ class _DiscoveryViewState extends State<DiscoveryView>
       );
     }
     return Scaffold(
-      body: SafeArea(
+      backgroundColor: Colors.black,
+      body: Container(
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/images/App Top Contrast.png'),
+            fit: BoxFit.contain,
+            alignment: Alignment.topCenter,
+          ),
+        ),
         child: SingleChildScrollView(
           child: Column(
             children: [
+              SizedBox(height: MediaQuery.of(context).padding.top),
               Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
                 child: SearchAnchor(
                   builder: (BuildContext context, SearchController controller) {
                     return SearchBar(
@@ -124,13 +134,101 @@ class _DiscoveryViewState extends State<DiscoveryView>
                   },
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+                child: Card(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(30, 30, 30, 20),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              children: [
+                                SvgPicture.asset(
+                                  'assets/icons/Planet.svg',
+                                  width: 50,
+                                  height: 50,
+                                  fit: BoxFit.cover,
+                                ),
+                                const SizedBox(height: 5),
+                                const Text('All'),
+                              ],
+                            ),
+                            Column(
+                              children: [
+                                SvgPicture.asset(
+                                  'assets/icons/CalendarStar.svg',
+                                  width: 50,
+                                  height: 50,
+                                  fit: BoxFit.cover,
+                                ),
+                                const SizedBox(height: 5),
+                                const Text('Events'),
+                              ],
+                            ),
+                            Column(
+                              children: [
+                                SvgPicture.asset(
+                                  'assets/icons/SealPercent.svg',
+                                  width: 50,
+                                  height: 50,
+                                  fit: BoxFit.cover,
+                                ),
+                                const SizedBox(height: 5),
+                                const Text('Discounts'),
+                              ],
+                            ),
+                            Column(
+                              children: [
+                                SvgPicture.asset(
+                                  'assets/icons/Ticket.svg',
+                                  width: 50,
+                                  height: 50,
+                                  fit: BoxFit.cover,
+                                ),
+                                const SizedBox(height: 5),
+                                const Text('Tickets'),
+                              ],
+                            )
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 22, vertical: 10),
+                        child: ElevatedButton.icon(
+                          icon: const Icon(Icons.window_outlined),
+                          label: const Text(
+                            'All Categories',
+                            style: TextStyle(
+                              fontSize: 21,
+                            ),
+                          ),
+                          onPressed: () {},
+                          style: ButtonStyle(
+                              minimumSize: WidgetStateProperty.all(
+                                const Size.fromHeight(50),
+                              ),
+                              shape: WidgetStatePropertyAll(
+                                RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              )),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               Row(
                 children: [
                   Expanded(
                     child: Column(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+                          padding: const EdgeInsets.fromLTRB(18, 8, 8, 8),
                           child: SizedBox(
                             height: 165,
                             width: screenWidth(context),
@@ -163,7 +261,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                           ),
                         ),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                          padding: const EdgeInsets.fromLTRB(18, 0, 8, 8),
                           child: SizedBox(
                             height: 165,
                             width: screenWidth(context),
@@ -200,7 +298,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                   ),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
+                      padding: const EdgeInsets.fromLTRB(0, 8, 18, 8),
                       child: SizedBox(
                         height: 347,
                         child: Card(
@@ -227,7 +325,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                 children: [
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                      padding: const EdgeInsets.fromLTRB(18, 0, 8, 8),
                       child: SizedBox(
                         height: 111,
                         width: screenWidth(context),
@@ -262,7 +360,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                   ),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 0, 8, 8),
+                      padding: const EdgeInsets.fromLTRB(0, 0, 18, 8),
                       child: SizedBox(
                         height: 111,
                         width: screenWidth(context),
@@ -298,7 +396,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
                 child: SizedBox(
                   height: 180,
                   width: screenWidth(context),
@@ -349,16 +447,18 @@ class _DiscoveryViewState extends State<DiscoveryView>
                   ),
                 ),
               ),
+              const SizedBox(height: 20),
               ...categories.map(
                 (category) => Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+                      padding: const EdgeInsets.fromLTRB(22, 0, 22, 0),
                       child: Text(
                         category,
                         style: const TextStyle(
                           fontSize: 24,
+                          color: Colors.white,
                         ),
                       ),
                     ),
@@ -367,6 +467,7 @@ class _DiscoveryViewState extends State<DiscoveryView>
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: [
+                          const SizedBox(width: 10),
                           ...(context
                                   .read<DataProvider>()
                                   .events!
@@ -378,9 +479,11 @@ class _DiscoveryViewState extends State<DiscoveryView>
                               event: event,
                             ),
                           ),
+                          const SizedBox(width: 18),
                         ],
                       ),
                     ),
+                    const SizedBox(height: 20),
                   ],
                 ),
               ),

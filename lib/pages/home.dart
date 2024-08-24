@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:kichole/pages/discovery.dart';
 import 'package:kichole/pages/map.dart';
+import 'package:kichole/pages/swiping.dart';
 import 'package:kichole/pages/wallet.dart';
 import 'package:simple_shadow/simple_shadow.dart';
 
@@ -18,13 +19,20 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
+    // if (selected == 0) {
+    //   SystemChrome.setSystemUIOverlayStyle(
+    //       const SystemUiOverlayStyle(statusBarColor: Colors.transparent));
+    // } else {
+    //   SystemChrome.setSystemUIOverlayStyle(
+    //       SystemUiOverlayStyle(statusBarColor: Colors.black.withOpacity(0.4)));
+    // }
     return Scaffold(
       body: PageView(
         controller: _pageController,
         children: const [
           DiscoveryView(),
           WalletView(),
-          Placeholder(),
+          SwipingView(),
           MapView(),
           Placeholder(),
         ],

@@ -54,7 +54,7 @@ void main() async {
   Workmanager().registerPeriodicTask(
     "checkActivity",
     "checkActivity",
-    frequency: const Duration(days: 1),
+    frequency: const Duration(hours: 1),
   );
 
   runApp(

@@ -4,7 +4,7 @@ import 'package:kichole/models/event.dart';
 import 'package:kichole/models/ticket.dart';
 import 'package:kichole/pages/event_details.dart';
 import 'package:kichole/pages/forgot.dart';
-import 'package:kichole/pages/shell.dart';
+import 'package:kichole/pages/setter.dart';
 import 'package:kichole/pages/sign_up.dart';
 import 'package:kichole/pages/ticket_completion.dart';
 import 'package:kichole/pages/ticket_details.dart';
@@ -31,9 +31,9 @@ class AppRouter {
           },
         ),
         GoRoute(
-          path: ShellPageView.routeName,
+          path: SetterPageView.routeName,
           pageBuilder: (context, state) {
-            return const NoTransitionPage(child: ShellPageView());
+            return const NoTransitionPage(child: SetterPageView());
           },
         ),
         GoRoute(

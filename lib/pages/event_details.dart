@@ -103,7 +103,7 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                       Padding(
                         padding: const EdgeInsets.all(10.0),
                         child: Text(
-                          widget.event.description!,
+                          widget.event.description,
                           style: const TextStyle(
                               fontSize: 15, fontWeight: FontWeight.w300),
                         ),
@@ -185,16 +185,16 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                                     widget.event.endDate ==
                                             widget.event.startDate
                                         ? dateTimeToDDMMMMYYYY(
-                                            widget.event.startDate!)
-                                        : '${dateTimeToDDMMMMYYYY(widget.event.startDate!)} - ${dateTimeToDDMMMMYYYY(widget.event.endDate!)}',
+                                            widget.event.startDate)
+                                        : '${dateTimeToDDMMMMYYYY(widget.event.startDate)} - ${dateTimeToDDMMMMYYYY(widget.event.endDate)}',
                                   ),
                                   subtitle: Text(
                                     widget.event.endDate ==
                                             widget.event.startDate
                                         ? dateTimeToHHMM(
-                                            widget.event.startDate!,
+                                            widget.event.startDate,
                                             showAmPm: true)
-                                        : '${dateTimeToHHMM(widget.event.startDate!, showAmPm: true)} to ${dateTimeToHHMM(widget.event.endDate!, showAmPm: true)}',
+                                        : '${dateTimeToHHMM(widget.event.startDate, showAmPm: true)} to ${dateTimeToHHMM(widget.event.endDate, showAmPm: true)}',
                                   ),
                                 ),
                               ),
@@ -209,7 +209,7 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                                     const EdgeInsets.fromLTRB(10, 0, 10, 0),
                                 child: ListTile(
                                   leading: const Icon(Icons.location_on),
-                                  title: Text(widget.event.address!),
+                                  title: Text(widget.event.address),
                                 ),
                               ),
                               const Padding(
@@ -223,8 +223,7 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                                     const EdgeInsets.fromLTRB(10, 0, 10, 0),
                                 child: ListTile(
                                   leading: const Icon(Icons.receipt),
-                                  title: Text(widget.event.refundPolicy ??
-                                      'No refund applicable'),
+                                  title: Text(widget.event.refundPolicy),
                                 ),
                               ),
                               if (widget.event.dressCode != null)

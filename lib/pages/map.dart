@@ -75,7 +75,7 @@ class _MapViewState extends State<MapView> {
                 ),
                 ...events.map((e) {
                   return Marker(
-                    point: LatLng(e.latitude!, e.longitude!),
+                    point: LatLng(e.latitude, e.longitude),
                     child: GestureDetector(
                       onTap: () {
                         context.push(EventDetailsView.routeName, extra: e);

@@ -28,6 +28,33 @@ IconThemeData iconTheme = IconThemeData(color: colorSchemeSeed);
 
 CardTheme cardTheme = const CardTheme(
   elevation: 0,
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(20)),
+  ),
+);
+
+CardTheme darkCardTheme = cardTheme.copyWith(
+  color: const Color.fromARGB(255, 39, 39, 37),
+);
+
+SearchBarThemeData searchBarTheme = const SearchBarThemeData(
+  backgroundColor: WidgetStatePropertyAll(
+    Color.fromARGB(255, 255, 237, 247),
+  ),
+);
+
+SearchBarThemeData darkSearchBarTheme = const SearchBarThemeData(
+  backgroundColor: WidgetStatePropertyAll(
+    Color.fromARGB(255, 39, 39, 37),
+  ),
+);
+
+BottomAppBarTheme bottomAppBarTheme = const BottomAppBarTheme(
+  color: Color.fromARGB(255, 255, 237, 247),
+);
+
+BottomAppBarTheme darkBottomAppBarTheme = const BottomAppBarTheme(
+  color: Color.fromARGB(255, 39, 39, 37),
 );
 
 ThemeData lightTheme = ThemeData(
@@ -40,6 +67,9 @@ ThemeData lightTheme = ThemeData(
   textButtonTheme: textButtonTheme,
   iconTheme: iconTheme,
   cardTheme: cardTheme,
+  searchBarTheme: searchBarTheme,
+  bottomAppBarTheme: bottomAppBarTheme,
+  // scaffoldBackgroundColor: Colors.black,
 );
 
 ThemeData darkTheme = ThemeData(
@@ -47,10 +77,13 @@ ThemeData darkTheme = ThemeData(
   colorSchemeSeed: colorSchemeSeed,
   brightness: Brightness.dark,
   fontFamily: 'Poppins',
-  scaffoldBackgroundColor: const Color(0xFF0A0A0A),
+  scaffoldBackgroundColor: Colors.black,
   inputDecorationTheme: inputDecorationTheme,
   elevatedButtonTheme: elevatedButtonTheme,
   textButtonTheme: textButtonTheme,
   iconTheme: iconTheme,
-  cardTheme: cardTheme,
+  cardTheme: darkCardTheme,
+  dialogBackgroundColor: const Color.fromARGB(255, 39, 39, 37),
+  searchBarTheme: darkSearchBarTheme,
+  bottomAppBarTheme: darkBottomAppBarTheme,
 );

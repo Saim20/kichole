@@ -298,9 +298,7 @@ class _TicketBookingViewState extends State<TicketBookingView> {
                               uid: context.read<DataProvider>().user!.id,
                               eventId: widget.event.id,
                               eventTitle: widget.event.title,
-                              validity: widget.event.endDate ??
-                                  widget.event.startDate!
-                                      .add(const Duration(days: 1)),
+                              validity: widget.event.endDate,
                               availed: false,
                               price: widget.ticketPrice,
                               ticketType: widget.ticketType,

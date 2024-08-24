@@ -57,8 +57,8 @@ Future _checkActivity(
   log('Initialized lastCheckIn: $lastCheckIn');
   if (lastCheckIn != null) {
     DateTime lastCheckInDate = DateTime.parse(lastCheckIn);
-    if (DateTime.now().difference(lastCheckInDate).inDays > 2) {
-      log('Last check-in was less than 30 minutes ago');
+    if (DateTime.now().difference(lastCheckInDate).inMinutes > 50) {
+      log('Last check-in was more than 1 hour ago');
       await localNotifications.show(
         5,
         'Hola from KiChole',

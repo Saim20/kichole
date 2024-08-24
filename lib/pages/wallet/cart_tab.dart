@@ -5,16 +5,13 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bkash/flutter_bkash.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kichole/helpers/date_time_helpers.dart';
 import 'package:kichole/helpers/result_processor.dart';
 import 'package:kichole/models/saved_payment.dart';
 import 'package:kichole/models/ticket.dart';
 import 'package:kichole/services/data_provider.dart';
 import 'package:kichole/widgets/loading_button.dart';
-import 'package:kichole/widgets/loading_icon_button.dart';
 import 'package:kichole/widgets/loading_text_button.dart';
 import 'package:provider/provider.dart';
-import 'package:vimeo_video_player/vimeo_video_player.dart';
 
 class CartTabView extends StatefulWidget {
   const CartTabView({super.key});

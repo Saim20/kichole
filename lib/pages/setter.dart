@@ -5,18 +5,18 @@ import 'package:kichole/pages/login.dart';
 import 'package:kichole/services/auth_provider.dart';
 import 'package:provider/provider.dart';
 
-class ShellPageView extends StatefulWidget {
-  const ShellPageView({
+class SetterPageView extends StatefulWidget {
+  const SetterPageView({
     super.key,
   });
 
   static const routeName = '/';
 
   @override
-  State<ShellPageView> createState() => _ShellPageViewState();
+  State<SetterPageView> createState() => _SetterPageViewState();
 }
 
-class _ShellPageViewState extends State<ShellPageView> {
+class _SetterPageViewState extends State<SetterPageView> {
   int selected = 0;
 
   @override

@@ -7,36 +7,38 @@ class Event {
   String category;
   String imageUrl;
   String id;
+  String hostId;
+  String host;
   int? likes;
   Map<String, (int price, int limit)>? ticketData;
-  double? latitude;
-  double? longitude;
-  String? description;
-  String? address;
-  String? refundPolicy;
-  String? hostId;
+  double latitude;
+  double longitude;
+  String description;
+  String address;
+  String refundPolicy;
   String? dressCode;
   List<String> otherTiles;
-  DateTime? startDate;
-  DateTime? endDate;
+  DateTime startDate;
+  DateTime endDate;
 
   Event({
     required this.title,
     required this.category,
     required this.imageUrl,
     required this.id,
-    this.latitude,
-    this.longitude,
-    this.description,
-    this.hostId,
-    this.refundPolicy,
-    this.address,
-    this.startDate,
-    this.endDate,
+    required this.hostId,
+    required this.host,
+    required this.otherTiles,
+    required this.latitude,
+    required this.longitude,
+    required this.description,
+    required this.refundPolicy,
+    required this.address,
+    required this.startDate,
+    required this.endDate,
+    required this.ticketData,
     this.dressCode,
-    this.otherTiles = const [],
     this.likes,
-    this.ticketData,
   });
 
   String toJson() {
@@ -68,6 +70,7 @@ class Event {
       'longitude': longitude,
       'description': description,
       'hostId': hostId,
+      'host': host,
       'startDate': startDate.toString(),
       'endDate': endDate.toString(),
       'imageURL': imageUrl,
@@ -93,11 +96,12 @@ class Event {
       title: map['title'],
       category: map['category'],
       imageUrl: map['imageURL'],
-      latitude: map['latitude'],
-      longitude: map['longitude'],
+      latitude: map['latitude'] ?? 0,
+      longitude: map['longitude'] ?? 0,
       description: map['description'],
       hostId: map['hostId'],
-      refundPolicy: map['refundPolicy'],
+      host: map['host'],
+      refundPolicy: map['refundPolicy'] ?? 'No refund applicable',
       address: map['address'],
       startDate: map['startDate'].toDate(),
       endDate: map['endDate'].toDate(),
@@ -126,6 +130,7 @@ class Event {
       longitude: map['longitude'],
       description: map['description'],
       hostId: map['hostId'],
+      host: map['host'],
       refundPolicy: map['refundPolicy'],
       address: map['address'],
       startDate: DateTime.parse(map['startDate']),
@@ -141,7 +146,6 @@ class Event {
   double distanceToPointInKm(double lat, double long) {
     // assert(latitude != null);
     // assert(longitude != null);
-    if (latitude == null || longitude == null) return double.infinity;
-    return distanceBetweenInKm(latitude!, longitude!, lat, long);
+    return distanceBetweenInKm(latitude, longitude, lat, long);
   }
 }
