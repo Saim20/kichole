@@ -51,6 +51,8 @@ class Ticket {
       'name': name,
       'email': email,
       'phone': phone,
+      'trxId': trxId,
+      'paymentId': paymentId,
     };
   }
 
@@ -69,6 +71,8 @@ class Ticket {
       name: map['name'],
       email: map['email'],
       phone: map['phone'],
+      trxId: map['trxId'],
+      paymentId: map['paymentId'],
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kichole/data/categories.dart';
 import 'package:kichole/helpers/responsiveness.dart';
+import 'package:kichole/pages/all_events.dart';
 import 'package:kichole/pages/event_details.dart';
 import 'package:kichole/widgets/event_actions.dart';
 import 'package:kichole/services/data_provider.dart';
@@ -206,7 +207,9 @@ class _DiscoveryViewState extends State<DiscoveryView>
                               fontSize: 21,
                             ),
                           ),
-                          onPressed: () {},
+                          onPressed: () {
+                            context.push(AllEventsView.routeName);
+                          },
                           style: ButtonStyle(
                               minimumSize: WidgetStateProperty.all(
                                 const Size.fromHeight(50),
@@ -475,8 +478,11 @@ class _DiscoveryViewState extends State<DiscoveryView>
                                   .where((event) => event.category == category)
                                   .toList())
                               .map(
-                            (event) => EventCard(
-                              event: event,
+                            (event) => SizedBox(
+                              width: 300,
+                              child: EventCard(
+                                event: event,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 18),

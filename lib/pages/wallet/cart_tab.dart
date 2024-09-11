@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bkash/flutter_bkash.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kichole/helpers/date_time_helpers.dart';
 import 'package:kichole/helpers/result_processor.dart';
 import 'package:kichole/models/saved_payment.dart';
 import 'package:kichole/models/ticket.dart';
@@ -15,6 +16,8 @@ import 'package:provider/provider.dart';
 
 class CartTabView extends StatefulWidget {
   const CartTabView({super.key});
+
+  static const String routeName = '/cart';
 
   @override
   State<CartTabView> createState() => _CartTabViewState();
@@ -44,68 +47,80 @@ class _CartTabViewState extends State<CartTabView> {
           ),
           ...context.watch<DataProvider>().ticketCart.map(
             (ticket) {
-              return Card(
-                child: Row(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: CachedNetworkImage(
-                        imageUrl: ticket.imageUrl,
-                        width: 120,
-                        height: 70,
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                child: Card(
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(15),
+                          bottomLeft: Radius.circular(15),
+                        ),
+                        child: CachedNetworkImage(
+                          imageUrl: ticket.imageUrl,
+                          width: 120,
+                          height: 70,
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
-                            children: [
-                              Text(ticket.eventTitle),
-                            ],
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.delete),
-                            onPressed: () {
-                              showDialog(
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return AlertDialog(
-                                    title: const Text('Delete Ticket'),
-                                    content: const Text(
-                                        'Are you sure you want to delete this ticket?'),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () {
-                                          context.pop();
-                                        },
-                                        child: const Text('Cancel'),
-                                      ),
-                                      LoadingTextButton(
-                                        onPressed: () async {
-                                          String result = await context
-                                              .read<DataProvider>()
-                                              .removeTicketFromCart(ticket);
-                                          resultProcessor(
-                                            result: result,
-                                            successMessage:
-                                                'Ticket removed from cart',
-                                            context: context,
-                                          );
-                                          context.pop(context);
-                                        },
-                                        child: const Text('Delete'),
-                                      ),
-                                    ],
-                                  );
-                                },
-                              );
-                            },
-                          ),
-                        ],
+                      const SizedBox(
+                        width: 10,
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(ticket.eventTitle),
+                                Text(
+                                    'Valid till: ${dateTimeToDDMMMMYYYY(ticket.validity)}'),
+                              ],
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete),
+                              onPressed: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (BuildContext context) {
+                                    return AlertDialog(
+                                      title: const Text('Delete Ticket'),
+                                      content: const Text(
+                                          'Are you sure you want to delete this ticket?'),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () {
+                                            context.pop();
+                                          },
+                                          child: const Text('Cancel'),
+                                        ),
+                                        LoadingTextButton(
+                                          onPressed: () async {
+                                            String result = await context
+                                                .read<DataProvider>()
+                                                .removeTicketFromCart(ticket);
+                                            resultProcessor(
+                                              result: result,
+                                              successMessage:
+                                                  'Ticket removed from cart',
+                                              context: context,
+                                            );
+                                            context.pop(context);
+                                          },
+                                          child: const Text('Delete'),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },

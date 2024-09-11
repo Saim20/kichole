@@ -6,6 +6,7 @@ import 'package:kichole/data/firebase_options.dart';
 import 'package:kichole/services/background_service.dart';
 import 'package:kichole/services/firebase_messaging.dart';
 import 'package:kichole/services/location_provider.dart';
+import 'package:kichole/services/passer_provider.dart';
 import 'package:kichole/services/router.dart';
 import 'package:kichole/services/auth_provider.dart';
 import 'package:kichole/services/data_provider.dart';
@@ -37,6 +38,7 @@ void main() async {
   LocationProvider locationProvider = LocationProvider();
   DataProvider dataProvider = DataProvider(locationProvider: locationProvider);
   AuthProvider authProvider = AuthProvider(db: dataProvider);
+  FilterPasserProvider filterPasserProvider = FilterPasserProvider();
 
   AppRouter appRouter = AppRouter();
 
@@ -63,6 +65,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => dataProvider),
         ChangeNotifierProvider(create: (_) => authProvider),
         ChangeNotifierProvider(create: (_) => locationProvider),
+        ChangeNotifierProvider(create: (_) => filterPasserProvider),
       ],
       appRouter: appRouter,
     ),

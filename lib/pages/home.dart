@@ -9,14 +9,19 @@ import 'package:simple_shadow/simple_shadow.dart';
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
 
+  static final PageController pageController = PageController();
+  static int selected = 0;
+
+  static changePage(int selected) {
+    return HomeView.pageController.animateToPage(selected,
+        duration: const Duration(milliseconds: 100), curve: Curves.bounceIn);
+  }
+
   @override
   State<HomeView> createState() => _HomeViewState();
 }
 
 class _HomeViewState extends State<HomeView> {
-  int selected = 0;
-  final PageController _pageController = PageController();
-
   @override
   Widget build(BuildContext context) {
     // if (selected == 0) {
@@ -28,7 +33,7 @@ class _HomeViewState extends State<HomeView> {
     // }
     return Scaffold(
       body: PageView(
-        controller: _pageController,
+        controller: HomeView.pageController,
         children: const [
           DiscoveryView(),
           WalletView(),
@@ -44,12 +49,12 @@ class _HomeViewState extends State<HomeView> {
             InkWell(
               onTap: () {
                 setState(() {
-                  selected = 0;
-                  changePage(selected);
+                  HomeView.selected = 0;
+                  HomeView.changePage(HomeView.selected);
                 });
               },
               child: Image.asset(
-                selected == 0
+                HomeView.selected == 0
                     ? 'assets/icons/discover-selected.png'
                     : 'assets/icons/discover.png',
                 height: 40,
@@ -58,12 +63,12 @@ class _HomeViewState extends State<HomeView> {
             InkWell(
               onTap: () {
                 setState(() {
-                  selected = 1;
-                  changePage(selected);
+                  HomeView.selected = 1;
+                  HomeView.changePage(HomeView.selected);
                 });
               },
               child: Image.asset(
-                selected == 1
+                HomeView.selected == 1
                     ? 'assets/icons/cart-selected.png'
                     : 'assets/icons/cart.png',
                 height: 40,
@@ -72,8 +77,8 @@ class _HomeViewState extends State<HomeView> {
             InkWell(
               onTap: () {
                 setState(() {
-                  selected = 2;
-                  changePage(selected);
+                  HomeView.selected = 2;
+                  HomeView.changePage(HomeView.selected);
                 });
               },
               child: Transform.scale(
@@ -95,12 +100,12 @@ class _HomeViewState extends State<HomeView> {
             InkWell(
               onTap: () {
                 setState(() {
-                  selected = 3;
-                  changePage(selected);
+                  HomeView.selected = 3;
+                  HomeView.changePage(HomeView.selected);
                 });
               },
               child: Image.asset(
-                selected == 3
+                HomeView.selected == 3
                     ? 'assets/icons/location-selected.png'
                     : 'assets/icons/location.png',
                 height: 40,
@@ -109,12 +114,12 @@ class _HomeViewState extends State<HomeView> {
             InkWell(
               onTap: () {
                 setState(() {
-                  selected = 4;
-                  changePage(selected);
+                  HomeView.selected = 4;
+                  HomeView.changePage(HomeView.selected);
                 });
               },
               child: Image.asset(
-                selected == 4
+                HomeView.selected == 4
                     ? 'assets/icons/profile-selected.png'
                     : 'assets/icons/profile.png',
                 height: 40,
@@ -124,10 +129,5 @@ class _HomeViewState extends State<HomeView> {
         ),
       ),
     );
-  }
-
-  Future<void> changePage(int selected) {
-    return _pageController.animateToPage(selected,
-        duration: const Duration(milliseconds: 100), curve: Curves.bounceIn);
   }
 }

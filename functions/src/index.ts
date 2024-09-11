@@ -189,7 +189,7 @@ export const payForTickets = onCall(async (request) => {
   }
 
   if(totalAmount !== amount){
-    // * Reverse the transaction
+    // * Mark Transaction as failed
     for (let i = 0; i < ticketIds.length; i++) {
       const ticketId = ticketIds[i];
       try {
@@ -200,10 +200,9 @@ export const payForTickets = onCall(async (request) => {
           if (data.uid === uid && data.isPaidFor) {
             ref.update({
               isPaidFor: false,
-              paymentId: null,
-              trxId: null,
-              phone: null,
               code: null,
+              failedPayment: true,
+              error: "Amount mismatch",
             });
           }
         }

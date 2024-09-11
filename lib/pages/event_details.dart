@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kichole/helpers/date_time_helpers.dart';
 import 'package:kichole/helpers/responsiveness.dart';
 import 'package:kichole/models/event.dart';
+import 'package:kichole/services/data_provider.dart';
 import 'package:kichole/widgets/event_actions.dart';
 import 'package:kichole/widgets/ticket_buyer.dart';
+import 'package:provider/provider.dart';
 
 class EventDetailsView extends StatefulWidget {
   const EventDetailsView({
@@ -21,6 +26,33 @@ class EventDetailsView extends StatefulWidget {
 }
 
 class _EventDetailsViewState extends State<EventDetailsView> {
+  Map<String, dynamic>? ticketData;
+  StreamSubscription<DatabaseEvent>? subscription;
+
+  @override
+  void initState() {
+    context.read<DataProvider>().saveClickedEvent(widget.event);
+    subscription = FirebaseDatabase.instance
+        .ref('events/${widget.event.id}/tickets')
+        .onValue
+        .listen((event) {
+      final data = event.snapshot.value;
+      if (data != null) {
+        ticketData = Map<String, int>.from(data as Map<Object?, Object?>);
+        if (mounted) {
+          setState(() {});
+        }
+      }
+    });
+    super.initState();
+  }
+
+  @override
+  void deactivate() {
+    subscription?.cancel();
+    super.deactivate();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -75,22 +107,6 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(8, 20, 8, 0),
-                        child: Chip(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            color: WidgetStatePropertyAll(Colors.grey[400]),
-                            labelStyle: const TextStyle(
-                              color: Colors.black,
-                            ),
-                            side: BorderSide.none,
-                            label: Text(
-                                'Tickets Left: ${widget.event.ticketData!.entries.fold<int>(0, (prev, element) {
-                              return prev + element.value.$2;
-                            }).toString()}')),
-                      ),
-                      Padding(
                         padding: const EdgeInsets.all(10.0),
                         child: Text(
                           widget.event.title,
@@ -101,13 +117,53 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.all(10.0),
+                        padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
                         child: Text(
                           widget.event.description,
                           style: const TextStyle(
                               fontSize: 15, fontWeight: FontWeight.w300),
                         ),
                       ),
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(10, 10, 10, 0),
+                        child: Text(
+                          'Ticket Details',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      if (ticketData != null)
+                        SizedBox(
+                          height: 58,
+                          child: ListView(
+                            shrinkWrap: true,
+                            scrollDirection: Axis.horizontal,
+                            children: ticketData!.entries
+                                .map(
+                                  (entry) => Padding(
+                                    padding:
+                                        const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                                    child: Chip(
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                        ),
+                                        color: WidgetStatePropertyAll(
+                                            Colors.grey[400]),
+                                        labelStyle: const TextStyle(
+                                          color: Colors.black,
+                                        ),
+                                        side: BorderSide.none,
+                                        label: Text(
+                                          '${entry.key} - ${entry.value}',
+                                        )),
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                        ),
                       Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: SizedBox(
@@ -191,8 +247,7 @@ class _EventDetailsViewState extends State<EventDetailsView> {
                                   subtitle: Text(
                                     widget.event.endDate ==
                                             widget.event.startDate
-                                        ? dateTimeToHHMM(
-                                            widget.event.startDate,
+                                        ? dateTimeToHHMM(widget.event.startDate,
                                             showAmPm: true)
                                         : '${dateTimeToHHMM(widget.event.startDate, showAmPm: true)} to ${dateTimeToHHMM(widget.event.endDate, showAmPm: true)}',
                                   ),

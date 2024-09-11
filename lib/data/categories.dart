@@ -1,6 +1,14 @@
 List<String> categories = [
-  'Concerts',
-  'Art Exhibition',
+  'Secrets',
+  'What\'s Hot',
+  'Events',
+  'Food',
+  'Sports',
+  'Tickets',
+  'Discounts',
   'Movies',
-  'Fashion',
+  'Fitness',
+  'Places',
+  'Donate',
+  'Art',
 ];

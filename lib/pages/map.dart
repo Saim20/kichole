@@ -34,7 +34,7 @@ class _MapViewState extends State<MapView> {
         ),
       );
     }
-    List<Event> events = context.watch<DataProvider>().getNearbyEvents(500);
+    List<Event> events = context.watch<DataProvider>().getNearbyEvents(15000);
     return Scaffold(
       body: Stack(
         alignment: AlignmentDirectional.bottomCenter,
@@ -45,7 +45,7 @@ class _MapViewState extends State<MapView> {
                 context.read<LocationProvider>().position!.latitude,
                 context.read<LocationProvider>().position!.longitude,
               ),
-              initialZoom: 15.8,
+              initialZoom: 13.5,
             ),
             children: [
               TileLayer(
@@ -108,7 +108,7 @@ class _MapViewState extends State<MapView> {
                 shrinkWrap: true,
                 scrollDirection: Axis.horizontal,
                 children: events.map((e) {
-                  return EventCard(event: e);
+                  return EventCard(event: e, details: true);
                 }).toList(),
               ),
             ),

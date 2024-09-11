@@ -30,9 +30,9 @@ class _WishlistTabViewState extends State<WishlistTabView> {
               );
             },
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 0, 10),
+              padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
               child: SizedBox(
-                height: 120,
+                height: 100,
                 child: Row(
                   children: [
                     Padding(
@@ -82,15 +82,6 @@ class _WishlistTabViewState extends State<WishlistTabView> {
                                 fontSize: 13,
                               ),
                             ),
-                            const Padding(
-                              padding: EdgeInsets.fromLTRB(0, 5, 20, 0),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Icon(Icons.share),
-                                ],
-                              ),
-                            )
                           ],
                         ),
                       ),

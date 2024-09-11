@@ -4,6 +4,7 @@ import 'package:kichole/helpers/validators.dart';
 import 'package:kichole/models/event.dart';
 import 'package:kichole/models/friend.dart';
 import 'package:kichole/models/ticket.dart';
+import 'package:kichole/pages/wallet/cart_tab.dart';
 import 'package:kichole/services/data_provider.dart';
 import 'package:kichole/widgets/loading_button.dart';
 import 'package:provider/provider.dart';
@@ -130,7 +131,36 @@ class _TicketBookingViewState extends State<TicketBookingView> {
                                       (Friend friend) =>
                                           DropdownMenuItem<Friend>(
                                         value: friend,
-                                        child: Text(friend.name),
+                                        child: Row(
+                                          children: [
+                                            Text(friend.name),
+                                            const SizedBox(
+                                              width: 10,
+                                            ),
+                                            if (context
+                                                    .read<DataProvider>()
+                                                    .friends
+                                                    .first !=
+                                                friend)
+                                              IconButton(
+                                                onPressed: () {
+                                                  context
+                                                      .read<DataProvider>()
+                                                      .removeFriend(friend);
+                                                  setState(() {
+                                                    selectedFriends[index] =
+                                                        context
+                                                            .read<
+                                                                DataProvider>()
+                                                            .friends
+                                                            .first;
+                                                  });
+                                                },
+                                                icon: const Icon(
+                                                    Icons.delete_forever),
+                                              )
+                                          ],
+                                        ),
                                       ),
                                     )
                                     .toList(),
@@ -248,7 +278,7 @@ class _TicketBookingViewState extends State<TicketBookingView> {
                                     ),
                                   ),
                                 ),
-                                child: const Text('Add Person'),
+                                child: const Text('Save Person'),
                               ),
                             ),
                           ],
@@ -293,6 +323,7 @@ class _TicketBookingViewState extends State<TicketBookingView> {
                       onPressed: () async {
                         if (formKey.currentState!.validate()) {
                           // Generate Tickets
+                          int successfullyBooked = 0;
                           for (var i = 0; i < ticketsToBuy; i++) {
                             Ticket ticket = Ticket(
                               uid: context.read<DataProvider>().user!.id,
@@ -311,34 +342,46 @@ class _TicketBookingViewState extends State<TicketBookingView> {
                                 .read<DataProvider>()
                                 .addTicketToCart(ticket);
                             if (result['status'] == 'success') {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  behavior: SnackBarBehavior.floating,
-                                  content: Text(
-                                      'Ticket${ticketsToBuy > 1 ? 's' : ''} booked'),
-                                  showCloseIcon: true,
-                                ),
-                              );
-                              context.pop();
-                            } else {
-                              showDialog(
-                                context: context,
-                                builder: (context) {
-                                  return AlertDialog(
-                                    title: const Text('Opps!'),
-                                    content: Text(result['message']),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () {
-                                          context.pop();
-                                        },
-                                        child: const Text('Close'),
-                                      )
-                                    ],
-                                  );
-                                },
-                              );
+                              successfullyBooked++;
                             }
+                          }
+                          if (successfullyBooked == ticketsToBuy) {
+                            context.pop();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                behavior: SnackBarBehavior.floating,
+                                content: Text(
+                                    'Ticket${ticketsToBuy > 1 ? 's' : ''} booked'),
+                                showCloseIcon: true,
+                              ),
+                            );
+                            context.push(CartTabView.routeName);
+                          } else if(successfullyBooked != 0) {
+                            showDialog(
+                              context: context,
+                              builder: (context) {
+                                return AlertDialog(
+                                  title: const Text('Opps!'),
+                                  content: const Text('Couldn\'t book all tickets'),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        context.pop();
+                                      },
+                                      child: const Text('Close'),
+                                    )
+                                  ],
+                                );
+                              },
+                            );
+                          } else{
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                behavior: SnackBarBehavior.floating,
+                                content: Text('Couldn\'t book any ticket'),
+                                showCloseIcon: true,
+                              ),
+                            );
                           }
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(

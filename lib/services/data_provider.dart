@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bkash/flutter_bkash.dart';
+import 'package:kichole/data/categories.dart';
 import 'package:kichole/models/event.dart';
 import 'package:kichole/models/friend.dart';
 import 'package:kichole/models/saved_payment.dart';
@@ -22,27 +24,26 @@ class DataProvider with ChangeNotifier {
   KiUser? user;
 
   // ! Bkash Live Credentials
-  // BkashCredentials bkashCredentials = const BkashCredentials(
-  //   username: '01329661013',
-  //   password: 'uLv&4]&RA[e',
-  //   appKey: 'pyIs5enuziuwtQL3jgwhFq8atc',
-  //   appSecret: 'vVZIsEl3Glylh3JF6YAAlLlJ70lGdFwIjeS0Pq2BdC9YSTmxMIyA',
-  //   isSandbox: false,
-  // );
+  BkashCredentials bkashCredentials = const BkashCredentials(
+    username: '01329661013',
+    password: 'uLv&4]&RA[e',
+    appKey: 'pyIs5enuziuwtQL3jgwhFq8atc',
+    appSecret: 'vVZIsEl3Glylh3JF6YAAlLlJ70lGdFwIjeS0Pq2BdC9YSTmxMIyA',
+    isSandbox: false,
+  );
 
   // ? Bkash Sandbox Credentials
-  BkashCredentials bkashCredentials = const BkashCredentials(
-    username: '01770618567',
-    password: 'D7DaC<*E*eG',
-    appKey: '0vWQuCRGiUX7EPVjQDr0EUAYtc',
-    appSecret: 'jcUNPBgbcqEDedNKdvE4G1cAK7D3hCjmJccNPZZBq96QIxxwAMEx',
-  );
+  // BkashCredentials bkashCredentials = const BkashCredentials(
+  //   username: '01770618567',
+  //   password: 'D7DaC<*E*eG',
+  //   appKey: '0vWQuCRGiUX7EPVjQDr0EUAYtc',
+  //   appSecret: 'jcUNPBgbcqEDedNKdvE4G1cAK7D3hCjmJccNPZZBq96QIxxwAMEx',
+  // );
 
   DateTime? lastFetched;
 
   Map<String, Event>? events;
-  Map<String, Event>? swipedEvents;
-  Map<String, Event>? eventsToSwipe;
+  Map<String, dynamic>? personalData;
 
   final List<SavedPayment> savedPayments = [];
   final List<Ticket> ticketCart = [];
@@ -56,14 +57,14 @@ class DataProvider with ChangeNotifier {
   initialize() async {
     prefs = await SharedPreferences.getInstance();
     // prefs!.clear();
-    getSavedPayments();
     getSavedFriends();
-    fetchEvents();
+    await getSavedPayments();
+    await fetchEvents();
   }
 
   listenToUserStream(String uid, Function(KiUser) onUserChange) {
     log(uid);
-    firestore.collection('users').doc(uid).snapshots().listen((event) {
+    firestore.collection('users').doc(uid).snapshots().listen((event) async {
       if (event.data() == null) return;
       user = KiUser.fromMap(event.data()!, event.id);
       friends.add(Friend(
@@ -71,8 +72,24 @@ class DataProvider with ChangeNotifier {
         email: user!.email,
         phone: user!.phone ?? '',
       ));
+      prefs = prefs ?? await SharedPreferences.getInstance();
+      personalData = prefs!.getString('userData') == null
+          ? null
+          : jsonDecode(prefs!.getString('userData')!);
+      if (personalData == null) {
+        final documentSnapshot =
+            await firestore.collection('userData').doc(user!.id).get();
+        if (documentSnapshot.exists) {
+          personalData = documentSnapshot.data();
+          prefs!.setString('userData', jsonEncode(personalData));
+        } else {
+          initializePersonalData();
+        }
+      } else {
+        firestore.collection('userData').doc(user!.id).set(personalData!);
+      }
       if (user!.fcmToken != fcmToken) {
-        firestore.collection('users').doc(user!.id).update({
+        await firestore.collection('users').doc(user!.id).update({
           'fcmToken': fcmToken,
         });
       }
@@ -81,9 +98,8 @@ class DataProvider with ChangeNotifier {
     });
   }
 
-  void getSavedFriends() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    List<String> friends = prefs.getStringList('friends') ?? [];
+  getSavedFriends() async {
+    List<String> friends = prefs!.getStringList('friends') ?? [];
     this.friends.clear();
     for (var element in friends) {
       this.friends.add(Friend.fromJson(element));
@@ -95,10 +111,31 @@ class DataProvider with ChangeNotifier {
     return user!.wishlistEvents.contains(event.id);
   }
 
+  initializePersonalData() {
+    personalData ??= {};
+    for (var category in categories) {
+      personalData![category] ??= {
+        'wishlisted': 0,
+        'swiped': 0,
+        'clicked': 0,
+        'held': 0,
+        'purchased': 0,
+      };
+    }
+  }
+
+  savePersonalData() async {
+    String jsonData = jsonEncode(personalData);
+    prefs!.setString('userData', jsonData);
+  }
+
   Future<String> toggleWishList(Event event) async {
     try {
       if (!isLiked(event)) {
         user!.wishlistEvents.add(event.id);
+        personalData![event.category]!['wishlisted'] =
+            personalData![event.category]!['wishlisted'] + 1;
+        savePersonalData();
         await firestore.collection('users').doc(user!.id).update({
           'wishlistEvents': user!.wishlistEvents,
         });
@@ -114,6 +151,12 @@ class DataProvider with ChangeNotifier {
       log(e.toString());
       return 'Failed to add to wishlist';
     }
+  }
+
+  saveClickedEvent(Event event) async {
+    personalData![event.category]['clicked'] =
+        personalData![event.category]['clicked'] + 1;
+    savePersonalData();
   }
 
   Future<String> savePayment(
@@ -202,7 +245,7 @@ class DataProvider with ChangeNotifier {
       DateTime? lastFetched = prefs!.get('lastFetched') == null
           ? null
           : DateTime.parse(prefs!.get('lastFetched').toString());
-
+      log('Last fetched: $lastFetched');
       if (lastFetched != null) {
         // ? Get events fromed shared preferences
         List<String> eventStrings = prefs!.getStringList('events') ?? [];
@@ -273,6 +316,26 @@ class DataProvider with ChangeNotifier {
   // ? Swiping
   // ? Swiping
 
+  Map<String, Event>? swipedEvents;
+  Map<String, Event> rightSwipedEvents = {};
+  Map<String, Event>? eventsToSwipe;
+
+  resetSwipedEvents() {
+    log('Resetting swiped events');
+    eventsToSwipe = Map.from(events!);
+    eventsToSwipe!
+        .removeWhere((key, value) => rightSwipedEvents.containsKey(key));
+    if (eventsToSwipe!.isEmpty) {
+      eventsToSwipe = Map.from(events!);
+    }
+    swipedEvents = {};
+    rightSwipedEvents = {};
+    prefs!.setStringList('swipedEvents', []);
+    prefs!.setStringList('rightSwipedEvents', []);
+
+    notifyListeners();
+  }
+
   getSwipedEventsFromLocalStorage() {
     // prefs!.setStringList('swipedEvents', []);
     List<String> eventStrings = prefs!.getStringList('swipedEvents') ?? [];
@@ -290,14 +353,19 @@ class DataProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  swipeEvent(Event event) {
+  swipeEvent(Event event, bool right) async {
     swipedEvents![event.id] = event;
-    eventsToSwipe!.remove(event.id);
-    List<String> eventStrings = [];
-    for (var e in swipedEvents!.values) {
-      eventStrings.add(e.toJson());
+    if (right) {
+      rightSwipedEvents[event.id] = event;
+      prefs!.setStringList('rightSwipedEvents',
+          rightSwipedEvents.values.map((e) => e.toJson()).toList());
     }
-    prefs!.setStringList('swipedEvents', eventStrings);
+    eventsToSwipe!.remove(event.id);
+    prefs!.setStringList(
+        'swipedEvents', swipedEvents!.values.map((e) => e.toJson()).toList());
+    personalData![event.category]!['swiped'] =
+        personalData![event.category]!['swiped'] + 1;
+    savePersonalData();
     notifyListeners();
   }
 
@@ -311,7 +379,7 @@ class DataProvider with ChangeNotifier {
   // ? Ticketing
   // ? Ticketing
 
-    listenToTickets() async {
+  listenToTickets() async {
     firestore
         .collection('tickets')
         .where('uid', isEqualTo: user!.id)
@@ -333,7 +401,6 @@ class DataProvider with ChangeNotifier {
     });
   }
 
-
   Future<Map<String, dynamic>> addTicketToCart(Ticket ticket) async {
     try {
       final result =
@@ -341,7 +408,8 @@ class DataProvider with ChangeNotifier {
         'uid': user!.id,
         'eventId': ticket.eventId,
         'eventTitle': ticket.eventTitle,
-        'milliseconds': Timestamp.fromDate(ticket.validity).millisecondsSinceEpoch,
+        'milliseconds':
+            Timestamp.fromDate(ticket.validity).millisecondsSinceEpoch,
         'ticketType': ticket.ticketType,
         'price': ticket.price,
         'imageUrl': ticket.imageUrl,
@@ -349,6 +417,11 @@ class DataProvider with ChangeNotifier {
         'email': ticket.email,
         'phone': ticket.phone,
       });
+      if (result.data['status'] == 'success') {
+        personalData![events![ticket.eventId]!.category]!['held'] =
+            personalData![events![ticket.eventId]!.category]!['held'] + 1;
+        savePersonalData();
+      }
       log(result.data.toString());
       return result.data;
     } on Exception catch (e) {
@@ -368,7 +441,10 @@ class DataProvider with ChangeNotifier {
     final paymentId = response.paymentId;
     for (var ticket in tickets) {
       ticketIds.add(ticket.id!);
+      personalData![events![ticket.eventId]!.category]!['purchased'] =
+          personalData![events![ticket.eventId]!.category]!['purchased'] + 1;
     }
+    savePersonalData();
     try {
       final result =
           await FirebaseFunctions.instance.httpsCallable('payForTickets').call({
@@ -380,14 +456,6 @@ class DataProvider with ChangeNotifier {
         'phone': response.customerMsisdn,
       });
       log(result.data.toString());
-      if (result.data['status'] == 'success') {
-        for (var ticket in tickets) {
-          int index =
-              ticketCart.indexWhere((element) => element.id == ticket.id);
-          ticketCart[index].trxId = trxId;
-          ticketCart[index].paymentId = paymentId;
-        }
-      }
       return result.data;
     } on Exception catch (e) {
       log(e.toString());
@@ -433,6 +501,15 @@ class DataProvider with ChangeNotifier {
     friends.add(friend.toJson());
     prefs.setStringList('friends', friends);
     this.friends.add(friend);
+    notifyListeners();
+  }
+
+  void removeFriend(Friend friend) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    List<String> friends = prefs.getStringList('friends') ?? [];
+    this.friends.removeWhere((element) => element.email == friend.email);
+    friends.removeWhere((element) => element == friend.toJson());
+    prefs.setStringList('friends', friends);
     notifyListeners();
   }
 }
