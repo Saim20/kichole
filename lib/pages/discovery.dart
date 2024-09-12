@@ -6,6 +6,8 @@ import 'package:kichole/data/categories.dart';
 import 'package:kichole/helpers/responsiveness.dart';
 import 'package:kichole/pages/all_events.dart';
 import 'package:kichole/pages/event_details.dart';
+import 'package:kichole/pages/home.dart';
+import 'package:kichole/pages/wallet/tickets_tab.dart';
 import 'package:kichole/widgets/event_actions.dart';
 import 'package:kichole/services/data_provider.dart';
 import 'package:kichole/widgets/event_card.dart';
@@ -145,53 +147,69 @@ class _DiscoveryViewState extends State<DiscoveryView>
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Column(
-                              children: [
-                                SvgPicture.asset(
-                                  'assets/icons/Planet.svg',
-                                  width: 50,
-                                  height: 50,
-                                  fit: BoxFit.cover,
-                                ),
-                                const SizedBox(height: 5),
-                                const Text('All'),
-                              ],
+                            InkWell(
+                              onTap: () {
+                                context.push(AllEventsView.routeName);
+                              },
+                              child: Column(
+                                children: [
+                                  SvgPicture.asset(
+                                    'assets/icons/Planet.svg',
+                                    width: 50,
+                                    height: 50,
+                                    fit: BoxFit.cover,
+                                  ),
+                                  const SizedBox(height: 5),
+                                  const Text('All'),
+                                ],
+                              ),
                             ),
-                            Column(
-                              children: [
-                                SvgPicture.asset(
-                                  'assets/icons/CalendarStar.svg',
-                                  width: 50,
-                                  height: 50,
-                                  fit: BoxFit.cover,
-                                ),
-                                const SizedBox(height: 5),
-                                const Text('Events'),
-                              ],
+                            InkWell(
+                              onTap: () {},
+                              child: Column(
+                                children: [
+                                  SvgPicture.asset(
+                                    'assets/icons/CalendarStar.svg',
+                                    width: 50,
+                                    height: 50,
+                                    fit: BoxFit.cover,
+                                  ),
+                                  const SizedBox(height: 5),
+                                  const Text('Events'),
+                                ],
+                              ),
                             ),
-                            Column(
-                              children: [
-                                SvgPicture.asset(
-                                  'assets/icons/SealPercent.svg',
-                                  width: 50,
-                                  height: 50,
-                                  fit: BoxFit.cover,
-                                ),
-                                const SizedBox(height: 5),
-                                const Text('Discounts'),
-                              ],
+                            InkWell(
+                              onTap: () {},
+                              child: Column(
+                                children: [
+                                  SvgPicture.asset(
+                                    'assets/icons/SealPercent.svg',
+                                    width: 50,
+                                    height: 50,
+                                    fit: BoxFit.cover,
+                                  ),
+                                  const SizedBox(height: 5),
+                                  const Text('Discounts'),
+                                ],
+                              ),
                             ),
-                            Column(
-                              children: [
-                                SvgPicture.asset(
-                                  'assets/icons/Ticket.svg',
-                                  width: 50,
-                                  height: 50,
-                                  fit: BoxFit.cover,
-                                ),
-                                const SizedBox(height: 5),
-                                const Text('Tickets'),
-                              ],
+                            InkWell(
+                              onTap: () {
+                                context.push(TicketsTabView.routeName);
+                              },
+                              child: Column(
+                                children: [
+                                  SvgPicture.asset(
+                                    'assets/icons/Ticket.svg',
+                                    width: 50,
+                                    height: 50,
+                                    fit: BoxFit.cover,
+                                  ),
+                                  const SizedBox(height: 5),
+                                  const Text('Tickets'),
+                                ],
+                              ),
                             )
                           ],
                         ),

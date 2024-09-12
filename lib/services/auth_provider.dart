@@ -22,6 +22,7 @@ class AuthProvider with ChangeNotifier {
   registerAuthStateChangesListener() {
     auth.authStateChanges().listen((User? user) {
       if (user != null) {
+        // logout();
         loggedIn = true;
         notifyListeners();
         db.listenToUserStream(user.uid, (KiUser user) {
@@ -77,7 +78,9 @@ class AuthProvider with ChangeNotifier {
       db.createUser(
         email: auth.currentUser!.email!,
         name: auth.currentUser!.displayName!,
+        phone: auth.currentUser!.phoneNumber,
         uid: auth.currentUser!.uid,
+        profilePictureURL: auth.currentUser!.photoURL,
       );
 
       return 'success';

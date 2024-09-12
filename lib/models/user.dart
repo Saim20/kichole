@@ -29,7 +29,7 @@ class KiUser {
       'wishlistEvents': wishlistEvents,
       'following': following,
       'fcmToken': fcmToken,
-      'profilePicUrl': profilePicUrl,
+      'profilePictureURL': profilePicUrl,
       'phone': phone,
       'id': id,
     };
@@ -41,7 +41,7 @@ class KiUser {
       name: map['displayName'],
       role: map['role'],
       email: map['email'],
-      profilePicUrl: map['profilePicUrl'],
+      profilePicUrl: map['profilePictureURL'],
       wishlistEvents: map['wishlistEvents'] == null
           ? []
           : List<String>.from(map['wishlistEvents']),

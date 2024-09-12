@@ -192,21 +192,24 @@ class DataProvider with ChangeNotifier {
     }
   }
 
-  Future<String> createUser({
-    required String email,
-    required String name,
-    required String uid,
-  }) async {
+  Future<String> createUser(
+      {required String email,
+      required String name,
+      required String uid,
+      String? profilePictureURL,
+      String? phone}) async {
     try {
       final userDoc = await firestore.collection('users').doc(uid).get();
       if (userDoc.exists) {
         return 'exists';
       }
       await firestore.collection('users').doc(uid).set({
-        'displayName': name,
-        'email': email,
-        'role': 'User',
         'uid': uid,
+        'role': 'User',
+        'email': email,
+        'displayName': name,
+        'phone': phone,
+        'profilePicURL': profilePictureURL,
       });
       return 'success';
     } catch (e) {

@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 class TicketsTabView extends StatefulWidget {
   const TicketsTabView({super.key});
 
+  static const String routeName = '/wallet/tickets';
+
   @override
   State<TicketsTabView> createState() => _TicketsTabViewState();
 }

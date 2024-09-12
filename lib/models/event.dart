@@ -17,6 +17,8 @@ class Event {
   String address;
   String refundPolicy;
   String? dressCode;
+  String discountType;
+  int discountAmount;
   List<String> otherTiles;
   DateTime startDate;
   DateTime endDate;
@@ -37,6 +39,8 @@ class Event {
     required this.startDate,
     required this.endDate,
     required this.ticketData,
+    this.discountType = 'none',
+    this.discountAmount = 0,
     this.dressCode,
     this.likes,
   });
@@ -80,6 +84,8 @@ class Event {
       'otherTiles': otherTiles,
       'likes': likes,
       'tickets': ticketDataList,
+      'discountType': discountType,
+      'discountAmount': discountAmount,
     };
   }
 
@@ -110,6 +116,8 @@ class Event {
           map['otherTiles'] == null ? [] : List<String>.from(map['otherTiles']),
       likes: map['likes'],
       ticketData: ticketData,
+      discountType: map['discountType'] ?? 'none',
+      discountAmount: map['discountAmount'] ?? 0,
     );
   }
 
@@ -140,6 +148,8 @@ class Event {
           map['otherTiles'] == null ? [] : List<String>.from(map['otherTiles']),
       likes: map['likes'],
       ticketData: ticketData,
+      discountType: map['discountType'] ?? 'none',
+      discountAmount: map['discountAmount'] ?? 0,
     );
   }
 

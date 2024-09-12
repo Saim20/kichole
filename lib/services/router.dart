@@ -5,11 +5,13 @@ import 'package:kichole/models/ticket.dart';
 import 'package:kichole/pages/all_events.dart';
 import 'package:kichole/pages/event_details.dart';
 import 'package:kichole/pages/forgot.dart';
+import 'package:kichole/pages/profile.dart';
 import 'package:kichole/pages/setter.dart';
 import 'package:kichole/pages/sign_up.dart';
 import 'package:kichole/pages/ticket_completion.dart';
 import 'package:kichole/pages/ticket_details.dart';
 import 'package:kichole/pages/wallet/cart_tab.dart';
+import 'package:kichole/pages/wallet/tickets_tab.dart';
 
 final GlobalKey<NavigatorState> _rootNavigator = GlobalKey(debugLabel: 'root');
 // final GlobalKey<NavigatorState> _shellNavigator =
@@ -94,6 +96,24 @@ class AppRouter {
               ticketsToBuy: data['ticketsToBuy'] as int,
               ticketType: data['ticketType'] as String,
               ticketPrice: data['ticketPrice'] as int,
+            ));
+          },
+        ),
+        GoRoute(
+          path: ProfileView.routeName,
+          pageBuilder: (context, state) {
+            return const NoTransitionPage(child: ProfileView());
+          },
+        ),
+        GoRoute(
+          path: TicketsTabView.routeName,
+          pageBuilder: (context, state) {
+            return NoTransitionPage(
+                child: Scaffold(
+              appBar: AppBar(
+                title: const Text('Tickets'),
+              ),
+              body: const TicketsTabView(),
             ));
           },
         ),
