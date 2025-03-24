@@ -6,7 +6,6 @@ import 'package:kichole/data/categories.dart';
 import 'package:kichole/helpers/responsiveness.dart';
 import 'package:kichole/pages/all_events.dart';
 import 'package:kichole/pages/event_details.dart';
-import 'package:kichole/pages/home.dart';
 import 'package:kichole/pages/wallet/tickets_tab.dart';
 import 'package:kichole/widgets/event_actions.dart';
 import 'package:kichole/services/data_provider.dart';

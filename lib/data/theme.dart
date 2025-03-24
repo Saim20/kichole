@@ -83,7 +83,6 @@ ThemeData darkTheme = ThemeData(
   textButtonTheme: textButtonTheme,
   iconTheme: iconTheme,
   cardTheme: darkCardTheme,
-  dialogBackgroundColor: const Color.fromARGB(255, 39, 39, 37),
   searchBarTheme: darkSearchBarTheme,
-  bottomAppBarTheme: darkBottomAppBarTheme,
+  bottomAppBarTheme: darkBottomAppBarTheme, dialogTheme: DialogThemeData(backgroundColor: const Color.fromARGB(255, 39, 39, 37)),
 );
